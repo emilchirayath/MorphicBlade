@@ -1,0 +1,23 @@
+  <!-- Slide-Over Shopping Bag Drawer (RIGHT) -->
+  <div id="bag-backdrop" class="overlay-backdrop fixed inset-0 z-[78] overlay-scrim flex justify-end">
+    <aside id="bag-drawer" class="slide-drawer-right drawer-shadow-right w-full max-w-sm bg-bone h-full flex flex-col justify-between font-mono">
+      <div class="px-7 pt-6 pb-4 flex items-center justify-between">
+        <h3 class="font-serif text-xl font-normal uppercase tracking-[0.1em] purple-text">Bag</h3>
+        <button id="bag-close-btn" type="button" aria-label="Close" class="w-8 h-8 flex items-center justify-center font-mono text-xs purple-text cursor-pointer">✕</button>
+      </div>
+
+      <div id="bag-items" class="flex-1 overflow-y-auto px-7 py-2 space-y-6"></div>
+
+      <div class="px-7 py-6 bg-bone">
+        <p id="checkout-note" class="font-mono text-xs leading-relaxed purple-text" style="margin-bottom: 12px" role="status" hidden></p>
+        <button
+          id="checkout-btn"
+          type="button"
+          class="w-full px-4 py-3.5 rounded-[4px] bg-iron-gray text-[#E9ECEF] font-mono text-xs uppercase tracking-[0.2em] flex items-center justify-between disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+        >
+          <span>Checkout</span>
+          <span id="checkout-btn-total" class="text-sm">₹0</span>
+        </button>
+      </div>
+    </aside>
+  </div>

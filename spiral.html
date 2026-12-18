@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {{head}}
+</head>
+<body data-page="spiral" class="bg-bone purple-text selection:bg-aubergine selection:text-[#E9ECEF]">
+  {{header}}
+
+  <!-- Featured frames in collection.json order -->
+  <div id="spiral-view" class="fullscreen-view open fixed inset-0 z-50 bg-bone overflow-hidden">
+    <canvas id="spiral-canvas" aria-label="Rotate the featured frames or use the arrow keys"></canvas>
+    <a id="spiral-fallback" href="/products/{{firstId}}.html" class="absolute inset-0 items-center justify-center" hidden></a>
+    <div class="absolute inset-0 pointer-events-none theme-vignette"></div>
+
+    <!-- Bottom Active Frame HUD -->
+    <div id="active-frame-hud" class="hud-fade absolute bottom-7 sm:bottom-11 inset-x-5 sm:inset-x-10 z-20 flex items-end justify-between gap-5 pointer-events-none">
+      <div class="pointer-events-auto">
+        <a id="spiral-product" href="/products/{{firstId}}.html" class="collection-agnes text-4xl sm:text-5xl font-normal tracking-tight flex items-baseline gap-3">
+          <span id="hud-collection-title" class="hud-collection-text">{{collectionName}}</span>
+          <span id="hud-number" class="hud-number-text">1</span>
+        </a>
+      </div>
+
+      <div class="pointer-events-auto flex items-center justify-end pr-6 sm:pr-10">
+        <button id="hud-bag-btn" type="button" class="purple-text font-mono text-xs uppercase tracking-[0.2em] py-2 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none">
+          <span>BAG</span>
+          <span>+</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {{drawers}}
+  {{scripts}}
+  <!-- Three.js UMD Script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/js/spiral.js"></script>
+</body>
+</html>

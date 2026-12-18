@@ -1,0 +1,33 @@
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[85] pointer-events-none opacity-0 translate-y-2 transition-all duration-200 ease-out">
+    <div class="bg-bone px-4 py-2 flex items-center gap-2.5">
+      <span class="w-1.5 h-1.5 aubergine-fill"></span>
+      <span id="toast-msg" class="font-mono text-[10px] uppercase tracking-[0.2em] purple-text">Updated</span>
+    </div>
+  </div>
+
+  <!-- Single Persistent Top Banner Across All Windows & Scroll -->
+  <header id="global-top-banner" class="fixed top-0 inset-x-0 z-[75] px-5 sm:px-10 h-16 sm:h-20 grid grid-cols-3 items-center pointer-events-none">
+    <!-- Left: ACCOUNT -->
+    <div class="pointer-events-auto flex items-center justify-start gap-5 sm:gap-7">
+      <button type="button" class="shared-account-btn font-mono text-xs uppercase tracking-[0.2em] text-iron-gray py-2 cursor-pointer">
+        ACCOUNT
+      </button>
+    </div>
+
+    <!-- Center: Brand Wordmark -->
+    <div class="flex items-center justify-center">
+      <a href="/index.html" class="shared-home-logo-btn pointer-events-auto brand-logo-text text-xl sm:text-2xl md:text-3xl uppercase purple-text focus:outline-none cursor-pointer">
+        MORPHICBLADE
+      </a>
+    </div>
+
+    <!-- Right: Contextual (PRODUCTS on Home/Spiral/Detail, FILTER on Catalogue) + BAG -->
+    <div class="pointer-events-auto flex items-center justify-end gap-5 sm:gap-8">
+      {{nav}}
+
+      <button type="button" class="shared-bag-btn flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-iron-gray py-2 cursor-pointer">
+        <span>BAG</span>
+      </button>
+    </div>
+  </header>

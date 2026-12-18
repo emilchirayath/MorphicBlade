@@ -1,0 +1,95 @@
+/* Account and receipts */
+:where(#account-backdrop) #account-drawer {
+  width: min(100%, 24rem);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 1.75em max(2em, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--color-contrast);
+  font-size: 1rem;
+  line-height: 1.5;
+  --rule: 1px solid rgba(51,42,74,.20);
+}
+:where(#account-backdrop) #account-drawer [hidden] { display: none !important; }
+:where(#account-backdrop) #account-drawer > * { flex-shrink: 0; }
+:where(#account-backdrop) .account-top { display: flex; align-items: center; justify-content: space-between; padding: 1.5em 0 1em; }
+:where(#account-backdrop) .history h4, :where(#account-backdrop) .account-action {
+  font: inherit; letter-spacing: .13em; text-transform: uppercase;
+}
+:where(#account-backdrop) .account-top h2 {
+  font: 400 1.25em/1.4 'Agnes', serif; text-transform: uppercase; letter-spacing: .08em;
+}
+:where(#account-backdrop) #account-close-btn { display: grid; place-items: center; width: 2.666667em; height: 2.666667em; font-size: .75em; }
+:where(#account-backdrop) #account-signed-out-view { padding-top: .5em; }
+:where(#account-backdrop) #auth-heading { font-size: .75em; line-height: 1.333333; letter-spacing: .16em; text-transform: uppercase; }
+:where(#account-backdrop) #auth-intro { margin: .727273em 0 0; font-size: .6875em; line-height: 1.625; color: #a8adb2; }
+:where(#account-backdrop) #account-login-form { margin-top: 1.5em; }
+:where(#account-backdrop) #account-login-form input, :where(#account-backdrop) #account-login-form button {
+  display: block; width: 100%; border: 0; border-radius: 4px; padding: 1em 1.333333em;
+  font: inherit; font-size: .75em; line-height: 1.333333;
+}
+:where(#account-backdrop) #account-login-form input { background: white; color: var(--color-contrast); }
+:where(#account-backdrop) #account-login-form input::placeholder { color: #a8adb2; opacity: 1; }
+:where(#account-backdrop) #account-login-form input:focus { outline: 1px solid var(--color-aubergine); outline-offset: 0; }
+:where(#account-backdrop) #account-password-input { margin-top: 1em; }
+:where(#account-backdrop) #account-login-form button { margin-top: 1.333333em; text-transform: uppercase; letter-spacing: .2em; }
+:where(#account-backdrop) #auth-submit { background: var(--color-iron-gray); color: var(--color-surface); }
+:where(#account-backdrop) .account-divider { margin-top: 1.6em; text-align: center; color: #a8adb2; font-size: .625em; letter-spacing: .2em; }
+:where(#account-backdrop) #account-login-form #account-google-btn { display: flex; align-items: center; justify-content: center; gap: 1em; }
+:where(#account-backdrop) #account-google-btn:hover { color: var(--color-iron-gray); }
+:where(#account-backdrop) #account-drawer button:focus-visible { outline: 1px solid var(--color-contrast); outline-offset: 3px; }
+:where(#account-backdrop) #account-signed-in-view, :where(#account-backdrop) #account-sign-out-btn { font-size: .875rem; }
+@media (min-width: 384px) and (max-width: 500px) {
+  :where(#account-backdrop) #account-drawer { font-size: min(4.166667vw, 1.25rem); width: min(100%, 24em); }
+}
+@media (max-width: 340px) {
+  :where(#account-backdrop) #account-drawer { padding-inline: 1.25em; }
+  :where(#account-backdrop) #account-login-form #account-google-btn { padding-inline: 0; letter-spacing: .15em; }
+}
+:where(#account-backdrop) .account-display {
+  font: 300 clamp(2rem, 8vw, 2.65rem)/1.12 'Space Mono', monospace;
+  overflow-wrap: anywhere;
+  letter-spacing: .005em;
+}
+:where(#account-backdrop) #account-active-name:focus { outline: none; }
+:where(#account-backdrop) #account-active-email { margin-top: .55rem; overflow-wrap: anywhere; color: var(--color-muted); }
+:where(#account-backdrop) #account-signed-in-view { flex: 1 0 auto; }
+:where(#account-backdrop) .customer-identity { padding: 1.55rem 0 1.8rem; border-bottom: var(--rule); }
+:where(#account-backdrop) #account-drawer { position: relative; }
+:where(#account-backdrop) #account-drawer:has(#account-signed-in-view:not([hidden])) .account-top {
+  position: absolute; right: 1.75em; top: 0;
+}
+:where(#account-backdrop) #account-drawer:has(#account-signed-in-view:not([hidden])) #account-title { display: none; }
+:where(#account-backdrop) #account-active-name { padding-right: 2.6rem; }
+:where(#account-backdrop) .history { padding: 1.6rem 0 2rem; }
+:where(#account-backdrop) .history h4 { margin-bottom: 1.35rem; }
+:where(#account-backdrop) .receipt { padding-bottom: 1.2rem; margin-bottom: 1.4rem; border-bottom: var(--rule); }
+:where(#account-backdrop) .receipt-heading, :where(#account-backdrop) .receipt-total {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem .5rem;
+  font-size: .8125rem; font-variant-numeric: tabular-nums;
+}
+:where(#account-backdrop) .receipt-heading time, :where(#account-backdrop) .receipt-option { color: var(--color-muted); font-size: .8rem; }
+:where(#account-backdrop) .receipt-item {
+  display: grid; grid-template-columns: 4.35rem 1fr auto; gap: .8rem; align-items: center;
+  margin: 1.1rem 0; font-size: .875rem;
+}
+:where(#account-backdrop) .receipt-info { min-width: 0; overflow-wrap: anywhere; }
+:where(#account-backdrop) .receipt-option { margin-top: .2rem; }
+:where(#account-backdrop) .receipt-image { border-radius: 4px; background: #dce0e6; padding: .45rem; height: 3.5rem; display: grid; place-items: center; }
+:where(#account-backdrop) .receipt-image svg { width: 100%; }
+:where(#account-backdrop) .receipt-total { padding-top: .35rem; font-size: .875rem; }
+:where(#account-backdrop) .account-note, :where(#account-backdrop) .shop-error { color: var(--color-muted); font-size: .875rem; line-height: 1.6; }
+:where(#account-backdrop) .account-action { width: 100%; padding: .95rem; background: var(--color-contrast); color: var(--color-surface); border-radius: 4px; margin-top: 1.65rem; }
+:where(#account-backdrop) .account-action:hover { background: var(--color-iron-gray); color: white; }
+:where(#account-backdrop) .account-action.secondary { background: transparent; color: var(--color-contrast); border: var(--rule); }
+:where(#account-backdrop) .account-action.secondary:hover { background: #dde1e6; }
+:where(#account-backdrop) .text-button { text-decoration: underline; text-underline-offset: .28em; padding: .7rem 0; }
+:where(#account-backdrop) .text-button:hover { color: var(--color-iron-gray); text-decoration-thickness: 2px; }
+:where(#account-backdrop) .shop-error { margin-top: 1rem; color: #88263d; }
+:where(#account-backdrop) .shop-error:empty, :where(#account-backdrop) .account-note:empty { display: none; }
+@media (max-width: 360px) {
+  :where(#account-backdrop) .receipt-item { grid-template-columns: 3.25rem 1fr auto; gap: .55rem; }
+  :where(#account-backdrop) .receipt-image { height: 3rem; }
+}

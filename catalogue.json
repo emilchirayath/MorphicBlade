@@ -1,0 +1,78 @@
+{
+  "tints": {
+    "obsidian": {
+      "label": "Obsidian"
+    },
+    "ironGray": {
+      "label": "Iron Gray"
+    },
+    "plum": {
+      "label": "Aubergine"
+    },
+    "bone": {
+      "label": "Bone"
+    }
+  },
+  "products": [
+    {
+      "id": "elytra-01",
+      "name": "[ ELYTRA ] 01 Shield : Obsidian",
+      "price": 380,
+      "tints": [
+        "obsidian",
+        "ironGray",
+        "plum"
+      ]
+    },
+    {
+      "id": "elytra-02",
+      "name": "[ ELYTRA ] 02 Angular : Iron Gray",
+      "price": 410,
+      "tints": [
+        "ironGray",
+        "obsidian",
+        "bone"
+      ]
+    },
+    {
+      "id": "elytra-03",
+      "name": "[ ELYTRA ] 03 Oval : Plum",
+      "price": 360,
+      "tints": [
+        "plum",
+        "bone",
+        "obsidian"
+      ]
+    },
+    {
+      "id": "elytra-04",
+      "name": "[ ELYTRA ] 04 Wrap : Obsidian",
+      "price": 430,
+      "tints": [
+        "obsidian",
+        "bone",
+        "ironGray"
+      ]
+    },
+    {
+      "id": "elytra-05",
+      "name": "[ ELYTRA ] 05 Rimless : Bone",
+      "price": 350,
+      "tints": [
+        "bone",
+        "ironGray",
+        "plum"
+      ]
+    },
+    {
+      "id": "elytra-06",
+      "name": "[ ELYTRA ] 06 Slim : Plum",
+      "price": 395,
+      "tints": [
+        "plum",
+        "obsidian",
+        "bone"
+      ]
+    }
+  ]
+}

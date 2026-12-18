@@ -1,0 +1,68 @@
+  <!-- Sculptural Glass Filter Drawer (RIGHT — Borderless Edge) -->
+  <div id="filter-sort-backdrop" class="overlay-backdrop fixed inset-0 z-[78] overlay-scrim flex justify-end">
+    <aside id="filter-sort-drawer" class="filter-sheet slide-drawer-right w-full max-w-sm h-full flex flex-col justify-between font-mono overflow-y-auto">
+      <div class="px-7 pt-6 pb-5 flex items-baseline justify-between">
+        <h3 class="font-serif text-2xl font-normal uppercase tracking-[0.08em] purple-text">Filter</h3>
+        <button id="filter-sort-close-btn" type="button" aria-label="Close" class="font-mono text-xs uppercase tracking-[0.2em] purple-text py-1 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 px-7 py-1 space-y-8 overflow-y-auto">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between pb-1.5">
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] muted-text">Silhouette</span>
+            <span id="filter-active-count" class="font-mono text-[10px] uppercase tracking-[0.2em] purple-text">06 Frames</span>
+          </div>
+
+          <div class="flex flex-col font-mono text-xs uppercase tracking-[0.2em]">
+            <button type="button" data-shape="all" class="cat-filter-btn filter-pill-btn is-active py-3 flex items-center justify-between cursor-pointer">
+              <span>All</span>
+              <span class="text-[10px] opacity-75">06</span>
+            </button>
+            <button type="button" data-shape="shield" class="cat-filter-btn filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
+              <span>Shield</span>
+              <span class="text-[10px] opacity-75">02</span>
+            </button>
+            <button type="button" data-shape="wrap" class="cat-filter-btn filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
+              <span>Wrap</span>
+              <span class="text-[10px] opacity-75">02</span>
+            </button>
+            <button type="button" data-shape="oval" class="cat-filter-btn filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
+              <span>Oval</span>
+              <span class="text-[10px] opacity-75">02</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] muted-text pb-1.5">Price</div>
+          <div class="flex flex-col font-mono text-xs uppercase tracking-[0.2em]">
+            <button type="button" id="popup-sort-asc-btn" class="filter-pill-btn is-active py-3 flex items-center justify-between cursor-pointer">
+              <span>Low to High</span>
+            </button>
+            <button type="button" id="popup-sort-desc-btn" class="filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
+              <span>High to Low</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-7 py-6 flex items-center justify-between font-mono text-xs uppercase tracking-[0.2em]">
+        <button
+          id="filter-sort-reset-btn"
+          type="button"
+          class="muted-text hover:text-[#332A4A] py-2 cursor-pointer transition-colors"
+        >
+          Clear
+        </button>
+        <button
+          id="filter-sort-apply-btn"
+          type="button"
+          class="purple-text py-2 inline-flex items-center cursor-pointer"
+        >
+          <span>Apply</span>
+        </button>
+      </div>
+    </aside>
+  </div>

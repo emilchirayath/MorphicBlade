@@ -1,0 +1,39 @@
+  <!-- Customer account -->
+  <div id="account-backdrop" class="overlay-backdrop fixed inset-0 z-[78] overlay-scrim flex justify-start">
+    <aside id="account-drawer" class="slide-drawer-left drawer-shadow-left bg-bone font-mono" role="dialog" aria-modal="true" aria-label="Account">
+      <div class="account-top">
+        <h2 id="account-title">Account</h2>
+        <button id="account-close-btn" type="button" aria-label="Close account">✕</button>
+      </div>
+      <div id="account-loading" class="account-note" role="status">Checking your account…</div>
+      <div id="account-signed-out-view" hidden>
+        <h3 id="auth-heading">Login / Create Account</h3>
+        <p id="auth-intro">Please enter your email address, and we’ll check if you already have an account</p>
+        <form id="account-login-form" method="post">
+          <input id="account-email-input" name="email" type="email" aria-label="Email Address" placeholder="Email Address" maxlength="254" autocapitalize="none" spellcheck="false" required autocomplete="username">
+          <input id="account-password-input" name="password" type="password" aria-label="Password" placeholder="Password" required autocomplete="current-password" minlength="8" maxlength="256" title="Use at least 8 characters">
+          <button id="auth-submit" type="submit">Continue</button>
+          <div class="account-divider">OR</div>
+          <button id="account-google-btn" type="button">
+            <span aria-hidden="true">G</span><span>Continue With Google</span>
+          </button>
+        </form>
+      </div>
+      <div id="account-signed-in-view" hidden>
+        <div class="customer-identity">
+          <h3 id="account-active-name" class="account-display" tabindex="-1"></h3>
+          <p id="account-active-email"></p>
+        </div>
+        <section class="history" aria-labelledby="history-title">
+          <h4 id="history-title">Order history</h4>
+          <div id="order-list"></div>
+          <p id="history-note" class="account-note" role="status"></p>
+          <button type="button" class="text-button" id="history-more" hidden>Show earlier orders</button>
+          <button type="button" class="text-button" id="history-shop" hidden>Explore the collection</button>
+        </section>
+      </div>
+      <p id="account-error" role="alert" class="shop-error"></p>
+      <button id="account-retry" class="text-button" type="button" hidden>Try again</button>
+      <button id="account-sign-out-btn" class="account-action secondary" type="button" hidden>Sign out</button>
+    </aside>
+  </div>

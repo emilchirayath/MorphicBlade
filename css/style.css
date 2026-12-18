@@ -1,0 +1,327 @@
+@font-face {
+  font-family: 'AgnesCustom';
+  src: url('../fonts/Agnes.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ease-fade: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --color-surface: #E9ECEF;
+  --color-iron-gray: #3A3D40;
+  --color-steel-gray: #6C757D;
+  --color-aubergine: #332A4A;
+  --color-contrast: #332A4A;
+  --color-muted: rgba(51, 42, 74, 0.72);
+  --color-scrim: rgba(233, 236, 239, 0.84);
+  --vignette-edge: rgba(233, 236, 239, 0.55);
+  --hud-collection: #332A4A;
+  --hud-number: #3A3D40;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+
+html {
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--color-surface);
+  color: var(--color-contrast);
+}
+
+html::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 200dvh;
+  background-color: var(--color-surface);
+  color: var(--color-contrast);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: 'Space Mono', monospace;
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+}
+
+.brand-logo-text {
+  font-family: 'Kode Mono', monospace;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.collection-agnes {
+  font-family: 'AgnesCustom', 'Agnes', serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hero-collection-agnes {
+  font-family: 'AgnesCustom', 'Agnes', serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: clamp(3.8rem, 9.2vw, 9.8rem);
+  line-height: 0.9;
+}
+
+.hero-explore-label {
+  font-size: clamp(0.82rem, 1.22vw, 1.12rem);
+}
+
+.home-section {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-bone { background-color: var(--color-surface); }
+.text-iron-gray { color: var(--color-iron-gray); }
+.bg-iron-gray { background-color: var(--color-iron-gray); }
+.purple-text { color: var(--color-contrast); }
+.muted-text { color: var(--color-muted); }
+
+.drawer-muted-text,
+.drawer-muted-text::placeholder {
+  color: #a8adb2;
+  opacity: 1;
+}
+
+.hud-collection-text { color: var(--hud-collection); }
+.hud-number-text { color: var(--hud-number); }
+
+.aubergine-fill {
+  background-color: var(--color-aubergine);
+  color: #E9ECEF;
+}
+.selection\:bg-aubergine::selection {
+  background-color: var(--color-aubergine);
+  color: #E9ECEF;
+}
+.ring-aubergine {
+  --tw-ring-color: var(--color-aubergine);
+}
+
+.product-hover-details {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+.product-card-item:hover .product-hover-details,
+.product-card-item:focus-within .product-hover-details {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.card-art { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.product-card-item:hover .card-art { transform: scale(1.04); }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.product-card-item { animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.product-card-item:nth-child(2) { animation-delay: 0.06s; }
+.product-card-item:nth-child(3) { animation-delay: 0.12s; }
+.product-card-item:nth-child(4) { animation-delay: 0.18s; }
+.product-card-item:nth-child(5) { animation-delay: 0.24s; }
+.product-card-item:nth-child(6) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.overlay-scrim {
+  background-color: var(--color-scrim);
+}
+
+.theme-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 56%, var(--vignette-edge) 100%);
+}
+
+/* Sculptural Filter Sheet (Borderless Edge + Soft Shadow) */
+.filter-sheet {
+  background: rgba(233, 236, 239, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: none;
+  box-shadow: -18px 0 48px rgba(51, 42, 74, 0.08);
+}
+
+/* Unified Right & Left Drawer Shadows */
+.drawer-shadow-right {
+  box-shadow: -18px 0 48px rgba(51, 42, 74, 0.08);
+}
+
+.drawer-shadow-left {
+  box-shadow: 18px 0 48px rgba(51, 42, 74, 0.08);
+}
+
+.filter-pill-btn {
+  position: relative;
+  background: transparent;
+  color: var(--color-contrast);
+  border-bottom: 1px solid rgba(51, 42, 74, 0.14);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.filter-pill-btn:hover {
+  border-bottom-color: var(--color-contrast);
+}
+
+.filter-pill-btn.is-active {
+  color: var(--color-iron-gray);
+  border-bottom-color: var(--color-iron-gray);
+}
+
+#preloader {
+  transition: opacity 0.6s var(--ease-fade), visibility 0.6s ease;
+  will-change: opacity;
+}
+#preloader.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#hero-bust-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+#hero-bust-frame {
+  position: relative;
+  height: 95dvh;
+  max-height: 95dvh;
+  max-width: 96vw;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+#hero-bust-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: contrast(1.06) saturate(0.18);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Keep EXPLORE ELYTRA pinned across both home sections while avoiding drawers */
+body[data-page="home"] #hero-stage .z-30 {
+  position: fixed;
+  bottom: 1.75rem;
+  left: 1.25rem;
+  right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  body[data-page="home"] #hero-stage .z-30 {
+    bottom: 2.75rem;
+    left: 2.5rem;
+    right: 2.5rem;
+  }
+}
+
+#visualizer-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.04) saturate(0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #visualizer-video {
+    display: none;
+  }
+}
+
+#spiral-canvas[hidden] { display: none; }
+#spiral-canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+
+/* Unified Window Transition (Crisp Crossfade, Zero Vertical Jump) */
+.fullscreen-view {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-fade), visibility 0.28s ease;
+  will-change: opacity;
+}
+.fullscreen-view.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.overlay-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-fade), visibility 0.28s ease;
+  will-change: opacity;
+}
+.overlay-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.slide-drawer-right {
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.slide-drawer-right.open {
+  transform: translate3d(0, 0, 0);
+}
+
+.slide-drawer-left {
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.slide-drawer-left.open {
+  transform: translate3d(0, 0, 0);
+}
+
+.hud-fade {
+  transition: opacity 0.2s ease;
+  will-change: opacity;
+}
+.hud-switching {
+  opacity: 0.2;
+}
+
+/* Non-home documents have their own scrolling surface. */
+body:not([data-page="home"]) { min-height: 100dvh; overflow: hidden; }
+.product-photo { object-fit: contain; }

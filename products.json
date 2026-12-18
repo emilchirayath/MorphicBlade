@@ -1,0 +1,130 @@
+{
+  "tints": {
+    "obsidian": {
+      "hex": 3816768,
+      "emissive": 1579548,
+      "swatch": "bg-[#332A4A]",
+      "fill": "#565A5F",
+      "label": "Obsidian"
+    },
+    "ironGray": {
+      "hex": 3816768,
+      "emissive": 2040357,
+      "swatch": "bg-iron-gray",
+      "fill": "#6E7378",
+      "label": "Iron Gray"
+    },
+    "plum": {
+      "hex": 3353162,
+      "emissive": 1906475,
+      "swatch": "bg-[#332A4A]",
+      "fill": "#4E436B",
+      "label": "Aubergine"
+    },
+    "bone": {
+      "hex": 15330543,
+      "emissive": 3816768,
+      "swatch": "bg-[#E9ECEF]",
+      "fill": "#D5DAE0",
+      "label": "Bone"
+    }
+  },
+  "products": [
+    {
+      "id": "elytra-01",
+      "name": "[ ELYTRA ] 01 Shield : Obsidian",
+      "collection": "ELYTRA",
+      "price": 2000,
+      "shape": "shield",
+      "description": "Monolithic shield silhouette with a sculpted brow line and balanced weight for all-day wear.",
+      "materials": "Brushed titanium temples, sculpted polymer frame, anti-reflective tinted lens",
+      "tints": [
+        "obsidian",
+        "ironGray",
+        "plum"
+      ],
+      "image": "",
+      "uv": "UV400 (100% UVA & UVB)"
+    },
+    {
+      "id": "elytra-02",
+      "name": "[ ELYTRA ] 02 Angular : Iron Gray",
+      "collection": "ELYTRA",
+      "price": 2000,
+      "shape": "angular",
+      "description": "Sharp geometric angles paired with an open bridge for clean architectural lines.",
+      "materials": "Anodized alloy frame, contoured nose pads, hard-coated polycarbonate lens",
+      "tints": [
+        "ironGray",
+        "obsidian",
+        "bone"
+      ],
+      "image": "",
+      "uv": "UV400 (100% UVA & UVB)"
+    },
+    {
+      "id": "elytra-03",
+      "name": "[ ELYTRA ] 03 Oval : Plum",
+      "collection": "ELYTRA",
+      "price": 2000,
+      "shape": "oval",
+      "description": "Softened oval lenses set inside a compact, low-profile frame built for effortless fit.",
+      "materials": "Molded acetate-grade polymer, stainless steel hinges, scratch-resistant lens",
+      "tints": [
+        "plum",
+        "bone",
+        "obsidian"
+      ],
+      "image": "",
+      "uv": "UV400 (100% UVA & UVB)"
+    },
+    {
+      "id": "elytra-04",
+      "name": "[ ELYTRA ] 04 Wrap : Obsidian",
+      "collection": "ELYTRA",
+      "price": 2000,
+      "shape": "wrap",
+      "description": "Swept wraparound contour engineered to shield peripheral light from every angle.",
+      "materials": "High-tensile composite chassis, curved temple tips, polarized-grade optical lens",
+      "tints": [
+        "obsidian",
+        "bone",
+        "ironGray"
+      ],
+      "image": "",
+      "uv": "UV400 (100% UVA & UVB)"
+    },
+    {
+      "id": "elytra-05",
+      "name": "[ ELYTRA ] 05 Rimless : Bone",
+      "collection": "ELYTRA",
+      "price": 2000,
+      "shape": "rimless",
+      "description": "Featherweight open-rim construction where floating lenses lead the profile.",
+      "materials": "Ultra-thin titanium arms, precision lens mounts, oleophobic optical lens",
+      "tints": [
+        "bone",
+        "ironGray",
+        "plum"
+      ],
+      "image": "",
+      "uv": "UV400 (100% UVA & UVB)"
+    },
+    {
+      "id": "elytra-06",
+      "name": "[ ELYTRA ] 06 Slim : Plum",
+      "collection": "ELYTRA",
+      "price": 2000,
+      "shape": "slim",
+      "description": "Narrow horizontal profile with crisp edges and subtle depth across the brow.",
+      "materials": "Matte metal-composite blend, tapered temple arms, distortion-free optical lens",
+      "tints": [
+        "plum",
+        "obsidian",
+        "bone"
+      ],
+      "image": "",
+      "uv": "UV400 (100% UVA & UVB)"
+    }
+  ]
+}

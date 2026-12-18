@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {{head}}
+</head>
+<body data-page="home" class="bg-bone purple-text selection:bg-aubergine selection:text-[#E9ECEF]">
+  {{header}}
+
+  <!-- Preloader (~0.9s) -->
+  <div id="preloader" class="fixed inset-0 z-[90] bg-bone flex flex-col items-center justify-center px-6">
+    <div class="flex flex-col items-center gap-5">
+      <div class="brand-logo-text text-2xl sm:text-3xl uppercase purple-text">MORPHICBLADE</div>
+      <div class="w-44 h-[1px] bg-iron-gray/30 overflow-hidden">
+        <div id="preloader-bar" class="h-full aubergine-fill" style="width: 0%"></div>
+      </div>
+      <div id="preloader-counter" class="font-mono text-[10px] tracking-[0.2em] muted-text">000</div>
+    </div>
+  </div>
+
+  <!-- Home Section 1: Hero Stage (100dvh) -->
+  <section id="hero-stage" class="home-section bg-bone">
+    <div id="hero-bust-stage">
+      <div id="hero-bust-frame">
+        <img id="hero-bust-img" src="/f1.png" alt="MORPHICBLADE sculptural bust" />
+      </div>
+    </div>
+    <div class="absolute inset-0 pointer-events-none theme-vignette"></div>
+
+    <!-- Hero Bottom Left -->
+    <div class="absolute bottom-7 sm:bottom-11 inset-x-5 sm:inset-x-10 z-30 flex items-end justify-between pointer-events-none">
+      <a id="hero-explore-btn" href="/spiral.html" class="pointer-events-auto flex flex-col items-start gap-2 text-left max-w-[39vw] sm:max-w-[39vw] cursor-pointer focus:outline-none">
+        <span class="hero-explore-label font-mono uppercase tracking-[0.2em] text-iron-gray">EXPLORE</span>
+        <span class="hero-collection-agnes font-normal tracking-tight purple-text block">{{collectionName}}</span>
+      </a>
+    </div>
+  </section>
+
+<!-- Home Section 2: Visualizer Section (100dvh) -->
+  <section id="middle-stage" class="home-section bg-bone">
+    <video
+      id="visualizer-video"
+      src="/images/visualizer.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+    ></video>
+  </section>
+
+  {{drawers}}
+  {{scripts}}
+</body>
+</html>

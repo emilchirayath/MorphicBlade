@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {{head}}
+</head>
+<body data-page="catalogue" class="bg-bone purple-text selection:bg-aubergine selection:text-[#E9ECEF]">
+  {{header}}
+
+  <!-- Product catalogue (3-Column Eyewear Grid) -->
+  <div id="products-backdrop" class="fullscreen-view open fixed inset-0 z-50 bg-bone overflow-y-auto">
+    <div class="min-h-full flex flex-col justify-between pt-20 sm:pt-24">
+      <div class="max-w-[1440px] w-full mx-auto px-5 sm:px-10 py-8 sm:py-12 my-auto">
+        <div id="products-three-cards" class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12 items-start">
+          {{cards}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  {{filter}}
+
+  {{drawers}}
+  {{scripts}}
+  <script src="/js/products.js"></script>
+</body>
+</html>

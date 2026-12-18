@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {{head}}
+</head>
+<body data-page="product" data-product="{{id}}" class="bg-bone purple-text selection:bg-aubergine selection:text-[#E9ECEF]">
+  {{header}}
+
+  <!-- Product details from products.json -->
+  <div id="product-detail-backdrop" class="fullscreen-view open fixed inset-0 z-[55] bg-bone overflow-y-auto">
+    <div id="product-detail-body" class="min-h-full w-full flex flex-col justify-between pt-16 sm:pt-20">
+        <div class="grid grid-cols-1 lg:grid-cols-2 items-center my-auto flex-1">
+          <div class="h-72 sm:h-[440px] lg:h-full flex items-center justify-center px-6 sm:px-12 py-8">
+            <span data-art="{{id}}" data-size="detail"></span>
+          </div>
+
+          <div class="px-6 sm:px-12 py-8 lg:py-12 space-y-6">
+            <div class="flex items-baseline justify-between gap-4">
+              <h1 class="font-mono text-lg sm:text-xl uppercase tracking-[0.14em] purple-text">{{name}}</h1>
+              <span class="font-mono text-lg sm:text-xl purple-text">{{formattedPrice}}</span>
+            </div>
+
+            <p class="font-mono text-xs purple-text leading-relaxed max-w-lg">
+              {{description}}
+            </p>
+
+            <dl class="bg-iron-gray/10 p-5 space-y-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
+              <div class="flex justify-between gap-4"><dt class="purple-text">UV PROTECTION</dt><dd class="purple-text text-right">{{uv}}</dd></div>
+              <div class="flex justify-between gap-4"><dt class="purple-text">MATERIALS</dt><dd class="purple-text text-right">{{materials}}</dd></div>
+            </dl>
+
+            <div class="flex items-center justify-start pt-2">
+              <button id="detail-add-bag-btn" type="button" class="purple-text font-mono text-xs uppercase tracking-[0.2em] py-2 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none">
+                <span>BAG</span>
+                <span>+</span>
+              </button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+
+  {{drawers}}
+  {{scripts}}
+  <script src="/js/product.js"></script>
+</body>
+</html>
