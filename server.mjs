@@ -300,13 +300,16 @@ export function makeShop({ database, publicOrigin, googleClientFile, razorpay, p
 }
 
 if (import.meta.main) {
-  const server = makeShop({ publicOrigin: process.env.PUBLIC_ORIGIN });
+  const publicOrigin =
+    process.env.PUBLIC_ORIGIN ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : undefined);
+  const server = makeShop({ publicOrigin });
   const port = Number(process.env.PORT || 4177);
-  server.listen(port, '127.0.0.1', () => {
-    const url = process.env.PUBLIC_ORIGIN || 'http://127.0.0.1:' + server.address().port + '/';
+  server.listen(port, '0.0.0.0', () => {
+    const url = publicOrigin || 'http://127.0.0.1:' + server.address().port + '/';
     console.log('Razorpay mode:', server.paymentMode);
     console.log('MORPHICBLADE   ' + url + '\nPress Ctrl+C to stop the store.');
-    if (process.argv.includes('--open') && process.platform === 'win32' && !process.env.PUBLIC_ORIGIN) {
+    if (process.argv.includes('--open') && process.platform === 'win32' && !publicOrigin) {
       spawn('explorer.exe', [url], { windowsHide: true, stdio: 'ignore' }).unref();
     }
   });
