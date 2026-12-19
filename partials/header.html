@@ -10,8 +10,12 @@
   <header id="global-top-banner" class="fixed top-0 inset-x-0 z-[75] px-5 sm:px-10 h-16 sm:h-20 grid grid-cols-3 items-center pointer-events-none">
     <!-- Left: ACCOUNT -->
     <div class="pointer-events-auto flex items-center justify-start gap-5 sm:gap-7">
-      <button type="button" class="shared-account-btn font-mono text-xs uppercase tracking-[0.2em] text-iron-gray py-2 cursor-pointer">
-        ACCOUNT
+      <button type="button" aria-label="Account" class="shared-account-btn font-mono text-xs uppercase tracking-[0.2em] text-iron-gray py-2 cursor-pointer">
+        <span class="nav-label-desktop">ACCOUNT</span>
+        <svg class="nav-icon-mobile" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <rect x="8.5" y="4" width="7" height="7" />
+          <path d="M4 20L6.5 14.5H17.5L20 20" />
+        </svg>
       </button>
     </div>
 
@@ -26,8 +30,12 @@
     <div class="pointer-events-auto flex items-center justify-end gap-5 sm:gap-8">
       {{nav}}
 
-      <button type="button" class="shared-bag-btn flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-iron-gray py-2 cursor-pointer">
-        <span>BAG</span>
+      <button type="button" aria-label="Bag" class="shared-bag-btn flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-iron-gray py-2 cursor-pointer">
+        <span class="nav-label-desktop">BAG</span>
+        <svg class="nav-icon-mobile" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <rect x="5.5" y="8.5" width="13" height="11.5" />
+          <path d="M9 8.5V4.5H15V8.5" />
+        </svg>
       </button>
     </div>
   </header>

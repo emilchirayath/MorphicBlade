@@ -1,9 +1,22 @@
 // Change the collection name, product selection and display order in collection.json.
-const featured = shopData.collection.productIds.map(id => EYEWEAR_COLLECTION.find(p => p.id === id));
+const featured = (shopData.collection.productIds || [])
+  .map(id => EYEWEAR_COLLECTION.find(p => p.id === id))
+  .filter(Boolean);
 const restored = Math.max(0, featured.findIndex(p => p.id === history.state?.frame));
 Object.assign(store, {
   eyewearMeshes: {}, targetSpiralProgress: restored, smoothSpiralProgress: restored, activeSpiralIndex: restored
 });
+store.selectedTints = store.selectedTints || {};
+
+const tintMap = (typeof LENS_TINTS !== 'undefined' && LENS_TINTS) || window.LENS_TINTS || {};
+const fallbackTint =
+  Object.values(tintMap).find(t => t && t.hex) || { hex: 0x332A4A, emissive: 0x140f24 };
+
+function resolveTint(product) {
+  const key = store.selectedTints?.[product?.id] || product?.tints?.[0];
+  return (key && tintMap[key]) || (product?.tints?.[0] && tintMap[product.tints[0]]) || fallbackTint;
+}
+
 const spiralLink = byId('spiral-product');
 const fallback = byId('spiral-fallback');
 const isSpiralOpen = () => !document.hidden;
@@ -11,6 +24,7 @@ const activeFrame = () => featured[store.activeSpiralIndex];
 
 function updateSpiralHUD(index) {
   const product = featured[index];
+  if (!product) return;
   byId('hud-collection-title').textContent = shopData.collection.name;
   byId('hud-number').textContent = String(index + 1);
   spiralLink.href = pathForProduct(product.id);
@@ -18,9 +32,9 @@ function updateSpiralHUD(index) {
   if (!fallback.hidden) {
     fallback.href = spiralLink.href;
     fallback.setAttribute('aria-label', 'View ' + product.name);
-    fallback.innerHTML = renderEyewearArtwork(product, LENS_TINTS[product.tints[0]], 'w-64 sm:w-80 h-28 sm:h-36');
+    fallback.innerHTML = renderEyewearArtwork(product, resolveTint(product), 'w-64 sm:w-80 h-28 sm:h-36');
   }
-  history.replaceState({ ...history.state, frame: product.id },'');
+  history.replaceState({ ...history.state, frame: product.id }, '');
 }
 function stepFrame(delta) {
   const next = Math.min(featured.length - 1, Math.max(0, Math.round(store.targetSpiralProgress) + delta));
@@ -32,13 +46,14 @@ function stepFrame(delta) {
 }
 byId('hud-bag-btn').addEventListener('click', () => {
   const product = activeFrame();
-  addToBag(product.id,store.selectedTints[product.id]);
+  if (!product) return;
+  addToBag(product.id, store.selectedTints[product.id]);
 });
 window.addEventListener('keydown', event => {
   if (anySecondaryModalOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
-  if (['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key)) {
+  if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) {
     event.preventDefault();
-    stepFrame(['ArrowRight','ArrowDown'].includes(event.key) ? 1 : -1);
+    stepFrame(['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1);
   }
 });
 function showStaticFrame() {
@@ -53,13 +68,13 @@ function showStaticFrame() {
     if (!ready || !event.deltaY) return;
     stepFrame(Math.sign(event.deltaY));
     ready = false;
-    setTimeout(() => { ready = true; },220);
-  }, { passive:false });
-  fallback.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, {passive:true});
+    setTimeout(() => { ready = true; }, 220);
+  }, { passive: false });
+  fallback.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
   fallback.addEventListener('touchend', e => {
-    const dy = startY-e.changedTouches[0].clientY;
-    if (Math.abs(dy)>30) { e.preventDefault(); stepFrame(Math.sign(dy)); }
-  }, {passive:false});
+    const dy = startY - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > 30) { e.preventDefault(); stepFrame(Math.sign(dy)); }
+  }, { passive: false });
 }
 updateSpiralHUD(restored);
 
@@ -68,7 +83,8 @@ updateSpiralHUD(restored);
     return showStaticFrame();
   }
 
-  const store = window.MORPHIC_STATE;
+  const state = window.MORPHIC_STATE || store;
+  state.selectedTints = state.selectedTints || {};
   const spiralView = document.getElementById('spiral-view');
   const canvas = document.getElementById('spiral-canvas');
 
@@ -112,10 +128,11 @@ updateSpiralHUD(restored);
       opacity: 1
     });
 
-    const initialTint = LENS_TINTS[store.selectedTints[product.id] || product.tints[0]];
+    const tintKey = state.selectedTints[product.id] || product.tints?.[0];
+    const initialTint = (tintKey && tintMap[tintKey]) || resolveTint(product);
     const lensMat = new THREE.MeshPhysicalMaterial({
-      color: initialTint.hex,
-      emissive: initialTint.emissive,
+      color: initialTint.hex ?? fallbackTint.hex,
+      emissive: initialTint.emissive ?? fallbackTint.emissive ?? 0x000000,
       emissiveIntensity: 0.34,
       roughness: 0.12,
       metalness: 0.18,
@@ -295,26 +312,27 @@ updateSpiralHUD(restored);
 
   featured.forEach((product) => {
     const entry = createEyewearPairMesh(product);
-    store.eyewearMeshes[product.id] = entry;
+    state.eyewearMeshes[product.id] = entry;
     spiralGroup.add(entry.rootGroup);
   });
 
   const clock = new THREE.Clock();
-  const maxIndex = featured.length - 1;
+  const maxIndex = Math.max(0, featured.length - 1);
   let isScrollingInput = false;
   let scrollReleaseTimer = null;
   let touchStartY = 0;
+  let mobileScale = (window.innerWidth || document.documentElement.clientWidth) < 768 ? 0.7 : 1;
 
   function syncViewportSize() {
     const w = window.innerWidth || document.documentElement.clientWidth;
     const h = window.innerHeight || document.documentElement.clientHeight;
+    mobileScale = w < 768 ? 0.7 : 1;
     if (w > 0 && h > 0) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     }
   }
-
 
   window.addEventListener('resize', syncViewportSize);
 
@@ -327,8 +345,8 @@ updateSpiralHUD(restored);
       isScrollingInput = false;
     }, 160);
 
-    store.targetSpiralProgress = THREE.MathUtils.clamp(
-      store.targetSpiralProgress + e.deltaY * 0.0035,
+    state.targetSpiralProgress = THREE.MathUtils.clamp(
+      state.targetSpiralProgress + e.deltaY * 0.0035,
       0,
       maxIndex
     );
@@ -353,8 +371,8 @@ updateSpiralHUD(restored);
     const deltaY = touchStartY - currentY;
     touchStartY = currentY;
 
-    store.targetSpiralProgress = THREE.MathUtils.clamp(
-      store.targetSpiralProgress + deltaY * 0.0055,
+    state.targetSpiralProgress = THREE.MathUtils.clamp(
+      state.targetSpiralProgress + deltaY * 0.0055,
       0,
       maxIndex
     );
@@ -379,8 +397,8 @@ updateSpiralHUD(restored);
     camera.updateMatrixWorld();
     spiralGroup.updateMatrixWorld(true);
     spiralRaycaster.setFromCamera(spiralPointer, camera);
-    const frontProd = featured[store.activeSpiralIndex];
-    const frontEntry = frontProd && store.eyewearMeshes[frontProd.id];
+    const frontProd = featured[state.activeSpiralIndex];
+    const frontEntry = frontProd && state.eyewearMeshes[frontProd.id];
     if (!frontEntry) return false;
     return spiralRaycaster.intersectObject(frontEntry.rootGroup, true).length > 0;
   }
@@ -403,8 +421,8 @@ updateSpiralHUD(restored);
     const dx = e.clientX - dragPrevX;
     dragPrevX = e.clientX;
 
-    const activeProd = featured[store.activeSpiralIndex];
-    const activeEntry = store.eyewearMeshes[activeProd.id];
+    const activeProd = featured[state.activeSpiralIndex];
+    const activeEntry = activeProd && state.eyewearMeshes[activeProd.id];
     if (activeEntry) {
       activeEntry.spinGroup.rotation.y += dx * 0.01;
     }
@@ -418,39 +436,44 @@ updateSpiralHUD(restored);
 
     if (wasDragging && movedDist < 8 && isSpiralOpen() && !anySecondaryModalOpen()) {
       if (hitFrontProduct(e.clientX, e.clientY)) {
-        const frontProd = featured[store.activeSpiralIndex];
+        const frontProd = featured[state.activeSpiralIndex];
         if (frontProd) location.assign(pathForProduct(frontProd.id));
       }
     }
+  });
+
+  window.addEventListener('pointercancel', () => {
+    isDragging = false;
   });
 
   function renderFrame(dt) {
     const dtScale = dt * 60;
 
     if (!isScrollingInput) {
-      const nearestSlot = Math.max(0, Math.min(maxIndex, Math.round(store.targetSpiralProgress)));
-      store.targetSpiralProgress = damp(store.targetSpiralProgress, nearestSlot, 4.2, dt);
+      const nearestSlot = Math.max(0, Math.min(maxIndex, Math.round(state.targetSpiralProgress)));
+      state.targetSpiralProgress = damp(state.targetSpiralProgress, nearestSlot, 4.2, dt);
     }
 
-    store.smoothSpiralProgress = damp(store.smoothSpiralProgress, store.targetSpiralProgress, 6.4, dt);
+    state.smoothSpiralProgress = damp(state.smoothSpiralProgress, state.targetSpiralProgress, 6.4, dt);
 
-    const nearestIdx = Math.round(store.smoothSpiralProgress);
-    if (nearestIdx !== store.activeSpiralIndex && nearestIdx >= 0 && nearestIdx < featured.length) {
-      store.activeSpiralIndex = nearestIdx;
+    const nearestIdx = Math.round(state.smoothSpiralProgress);
+    if (nearestIdx !== state.activeSpiralIndex && nearestIdx >= 0 && nearestIdx < featured.length) {
+      state.activeSpiralIndex = nearestIdx;
       manualSpinVelY = 0;
       updateSpiralHUD(nearestIdx);
     }
 
     const viewportFit = Math.min(1.04, Math.max(0.72, camera.aspect / 1.45));
-    const helixRadius = 1.92 * viewportFit;
+    const helixRadius = 1.92 * viewportFit * mobileScale;
     const angleStep = 1.08;
-    const verticalStep = 1.42;
+    const verticalStep = 1.42 * mobileScale;
 
     featured.forEach((product, i) => {
-      const offset = i - store.smoothSpiralProgress;
+      const offset = i - state.smoothSpiralProgress;
       const absOffset = Math.abs(offset);
       const theta = offset * angleStep;
-      const entry = store.eyewearMeshes[product.id];
+      const entry = state.eyewearMeshes[product.id];
+      if (!entry) return;
       const root = entry.rootGroup;
       const spin = entry.spinGroup;
 
@@ -461,7 +484,7 @@ updateSpiralHUD(restored);
       const frontness = (Math.cos(theta) + 1) * 0.5;
       const focus = Math.max(0, 1 - absOffset * 0.55);
 
-      root.scale.setScalar((0.76 + focus * 0.34) * viewportFit);
+      root.scale.setScalar((0.76 + focus * 0.34) * viewportFit * mobileScale);
 
       root.rotation.x = 0;
       root.rotation.y = theta;

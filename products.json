@@ -1,34 +1,4 @@
 {
-  "tints": {
-    "obsidian": {
-      "hex": 3816768,
-      "emissive": 1579548,
-      "swatch": "bg-[#332A4A]",
-      "fill": "#565A5F",
-      "label": "Obsidian"
-    },
-    "ironGray": {
-      "hex": 3816768,
-      "emissive": 2040357,
-      "swatch": "bg-iron-gray",
-      "fill": "#6E7378",
-      "label": "Iron Gray"
-    },
-    "plum": {
-      "hex": 3353162,
-      "emissive": 1906475,
-      "swatch": "bg-[#332A4A]",
-      "fill": "#4E436B",
-      "label": "Aubergine"
-    },
-    "bone": {
-      "hex": 15330543,
-      "emissive": 3816768,
-      "swatch": "bg-[#E9ECEF]",
-      "fill": "#D5DAE0",
-      "label": "Bone"
-    }
-  },
   "products": [
     {
       "id": "elytra-01",
@@ -38,12 +8,13 @@
       "shape": "shield",
       "description": "Monolithic shield silhouette with a sculpted brow line and balanced weight for all-day wear.",
       "materials": "Brushed titanium temples, sculpted polymer frame, anti-reflective tinted lens",
-      "tints": [
-        "obsidian",
-        "ironGray",
-        "plum"
+      "images": [
+        "images/elytra-01-1.webp",
+        "images/elytra-01-2.webp",
+        "images/elytra-01-3.webp",
+        "images/elytra-01-4.webp",
+        "images/elytra-01-5.webp"
       ],
-      "image": "",
       "uv": "UV400 (100% UVA & UVB)"
     },
     {
@@ -54,12 +25,13 @@
       "shape": "angular",
       "description": "Sharp geometric angles paired with an open bridge for clean architectural lines.",
       "materials": "Anodized alloy frame, contoured nose pads, hard-coated polycarbonate lens",
-      "tints": [
-        "ironGray",
-        "obsidian",
-        "bone"
+      "images": [
+        "images/elytra-02-1.webp",
+        "images/elytra-02-2.webp",
+        "images/elytra-02-3.webp",
+        "images/elytra-02-4.webp",
+        "images/elytra-02-5.webp"
       ],
-      "image": "",
       "uv": "UV400 (100% UVA & UVB)"
     },
     {
@@ -70,12 +42,13 @@
       "shape": "oval",
       "description": "Softened oval lenses set inside a compact, low-profile frame built for effortless fit.",
       "materials": "Molded acetate-grade polymer, stainless steel hinges, scratch-resistant lens",
-      "tints": [
-        "plum",
-        "bone",
-        "obsidian"
+      "images": [
+        "images/elytra-03-1.webp",
+        "images/elytra-03-2.webp",
+        "images/elytra-03-3.webp",
+        "images/elytra-03-4.webp",
+        "images/elytra-03-5.webp"
       ],
-      "image": "",
       "uv": "UV400 (100% UVA & UVB)"
     },
     {
@@ -86,12 +59,13 @@
       "shape": "wrap",
       "description": "Swept wraparound contour engineered to shield peripheral light from every angle.",
       "materials": "High-tensile composite chassis, curved temple tips, polarized-grade optical lens",
-      "tints": [
-        "obsidian",
-        "bone",
-        "ironGray"
+      "images": [
+        "images/elytra-04-1.webp",
+        "images/elytra-04-2.webp",
+        "images/elytra-04-3.webp",
+        "images/elytra-04-4.webp",
+        "images/elytra-04-5.webp"
       ],
-      "image": "",
       "uv": "UV400 (100% UVA & UVB)"
     },
     {
@@ -102,12 +76,13 @@
       "shape": "rimless",
       "description": "Featherweight open-rim construction where floating lenses lead the profile.",
       "materials": "Ultra-thin titanium arms, precision lens mounts, oleophobic optical lens",
-      "tints": [
-        "bone",
-        "ironGray",
-        "plum"
+      "images": [
+        "images/elytra-05-1.webp",
+        "images/elytra-05-2.webp",
+        "images/elytra-05-3.webp",
+        "images/elytra-05-4.webp",
+        "images/elytra-05-5.webp"
       ],
-      "image": "",
       "uv": "UV400 (100% UVA & UVB)"
     },
     {
@@ -118,12 +93,13 @@
       "shape": "slim",
       "description": "Narrow horizontal profile with crisp edges and subtle depth across the brow.",
       "materials": "Matte metal-composite blend, tapered temple arms, distortion-free optical lens",
-      "tints": [
-        "plum",
-        "obsidian",
-        "bone"
+      "images": [
+        "images/elytra-06-1.webp",
+        "images/elytra-06-2.webp",
+        "images/elytra-06-3.webp",
+        "images/elytra-06-4.webp",
+        "images/elytra-06-5.webp"
       ],
-      "image": "",
       "uv": "UV400 (100% UVA & UVB)"
     }
   ]

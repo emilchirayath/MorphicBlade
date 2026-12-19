@@ -44,6 +44,9 @@
 @media (min-width: 384px) and (max-width: 500px) {
   :where(#account-backdrop) #account-drawer { font-size: min(4.166667vw, 1.25rem); width: min(100%, 24em); }
 }
+@media (max-width: 767.98px) {
+  :where(#account-backdrop) #account-drawer { width: 100% !important; max-width: 100% !important; }
+}
 @media (max-width: 340px) {
   :where(#account-backdrop) #account-drawer { padding-inline: 1.25em; }
   :where(#account-backdrop) #account-login-form #account-google-btn { padding-inline: 0; letter-spacing: .15em; }

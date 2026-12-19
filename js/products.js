@@ -3,59 +3,121 @@ const filterSortBackdrop = byId('filter-sort-backdrop');
 const filterSortDrawer = byId('filter-sort-drawer');
 const bannerFilterBtn = byId('banner-filter-btn');
 const grid = byId('products-three-cards');
-const cards = [...grid.querySelectorAll('[data-frame]')];
-const shapes = { shield: ['shield','rimless'], wrap: ['wrap','angular'], oval: ['oval','slim'] };
+const cards = grid ? [...grid.querySelectorAll('[data-frame]')] : [];
+cards.forEach((card, idx) => { card.dataset.slotIndex = String(idx); });
+
+const shapes = {
+  shield: ['shield', 'rimless'],
+  wrap: ['wrap', 'angular'],
+  oval: ['oval', 'slim']
+};
+const validShapeKeys = Object.keys(shapes);
+
 const params = new URLSearchParams(location.search);
-let catalogueShapeFilter = Object.hasOwn(shapes,params.get('shape')) ? params.get('shape') : 'all';
+const initialShapeParam = params.get('shape') || '';
+const parsedShapes = initialShapeParam
+  .split(',')
+  .map(s => s.trim().toLowerCase())
+  .filter(s => Object.hasOwn(shapes, s));
+
+// Committed state (currently displayed on the catalogue)
+let catalogueSelectedShapes = new Set(parsedShapes); // empty Set means 'all'
 let catalogueSortAsc = params.get('sort') !== 'desc';
 
-function getFilteredProducts(shape = catalogueShapeFilter) {
-  return cards.filter(card => shape === 'all' || shapes[shape]?.includes(card.dataset.shape))
-    .sort((a,b) => (a.dataset.price-b.dataset.price) * (catalogueSortAsc ? 1 : -1));
+// Pending draft state (only applied when Apply is clicked)
+let pendingSelectedShapes = new Set(catalogueSelectedShapes);
+let pendingSortAsc = catalogueSortAsc;
+
+function getFilteredProducts(selectedSet = catalogueSelectedShapes, sortAsc = catalogueSortAsc) {
+  let allowed = null;
+  if (selectedSet && selectedSet.size > 0 && selectedSet.size < validShapeKeys.length) {
+    allowed = new Set();
+    selectedSet.forEach(key => {
+      (shapes[key] || [key]).forEach(s => allowed.add(s));
+    });
+  }
+  return cards
+    .filter(card => {
+      if (!allowed) return true;
+      const cardShape = (card.dataset.shape || '').toLowerCase();
+      return allowed.has(cardShape);
+    })
+    .sort((a, b) => {
+      const priceA = Number(a.dataset.price) || 0;
+      const priceB = Number(b.dataset.price) || 0;
+      const priceDiff = (priceA - priceB) * (sortAsc ? 1 : -1);
+      return priceDiff !== 0 ? priceDiff : Number(a.dataset.slotIndex) - Number(b.dataset.slotIndex);
+    });
 }
+
 function renderFullCatalogueCards() {
-  grid.replaceChildren(...getFilteredProducts());
+  if (!grid) return;
+  grid.replaceChildren(...getFilteredProducts(catalogueSelectedShapes, catalogueSortAsc));
   const url = new URL(location.href);
-  if (catalogueShapeFilter === 'all') url.searchParams.delete('shape');
-  else url.searchParams.set('shape',catalogueShapeFilter);
+  if (catalogueSelectedShapes.size === 0 || catalogueSelectedShapes.size === validShapeKeys.length) {
+    url.searchParams.delete('shape');
+  } else {
+    url.searchParams.set('shape', [...catalogueSelectedShapes].join(','));
+  }
   if (catalogueSortAsc) url.searchParams.delete('sort');
-  else url.searchParams.set('sort','desc');
-  history.replaceState(history.state,'',url);
+  else url.searchParams.set('sort', 'desc');
+  history.replaceState(history.state, '', url);
 }
-grid.addEventListener('click', event => {
+
+grid?.addEventListener('click', event => {
   const button = event.target.closest('.card-add-btn');
-  if (button) addToBag(button.dataset.id,store.selectedTints[button.dataset.id]);
+  if (button && typeof addToBag === 'function') addToBag(button.dataset.id);
 });
-for (const button of filterSortDrawer.querySelectorAll('.cat-filter-btn')) {
-  const count = getFilteredProducts(button.dataset.shape).length;
-  button.lastElementChild.textContent = String(count).padStart(2,'0');
-  button.disabled = count === 0;
+
+if (filterSortDrawer) {
+  for (const button of filterSortDrawer.querySelectorAll('.cat-filter-btn')) {
+    const key = button.dataset.shape;
+    const countSet = key === 'all' ? new Set() : new Set([key]);
+    const count = getFilteredProducts(countSet, true).length;
+    const countSpan = button.querySelector('.filter-count') || button.lastElementChild;
+    if (countSpan) {
+      countSpan.textContent = String(count).padStart(2, '0');
+    }
+    button.disabled = count === 0;
+  }
 }
+
 window.addEventListener('pagehide', () => {
-  history.replaceState({ ...history.state, scroll: byId('products-backdrop').scrollTop },'');
+  const backdrop = byId('products-backdrop');
+  if (backdrop) {
+    history.replaceState({ ...history.state, scroll: backdrop.scrollTop }, '');
+  }
 });
 
 function syncFilterSortDrawerButtons() {
+  const allSelected = pendingSelectedShapes.size === 0;
   document.querySelectorAll('.cat-filter-btn').forEach(b => {
-    const active = b.dataset.shape === catalogueShapeFilter;
+    const key = b.dataset.shape;
+    const active = key === 'all' ? allSelected : pendingSelectedShapes.has(key);
     b.classList.toggle('is-active', active);
+    b.setAttribute('aria-checked', String(active));
   });
 
-  const ascBtn = document.getElementById('popup-sort-asc-btn');
-  const descBtn = document.getElementById('popup-sort-desc-btn');
+  const ascBtn = byId('popup-sort-asc-btn');
+  const descBtn = byId('popup-sort-desc-btn');
   if (ascBtn && descBtn) {
-    ascBtn.classList.toggle('is-active', catalogueSortAsc);
-    descBtn.classList.toggle('is-active', !catalogueSortAsc);
+    ascBtn.classList.toggle('is-active', pendingSortAsc);
+    ascBtn.setAttribute('aria-checked', String(pendingSortAsc));
+    descBtn.classList.toggle('is-active', !pendingSortAsc);
+    descBtn.setAttribute('aria-checked', String(!pendingSortAsc));
   }
 
-  const countEl = document.getElementById('filter-active-count');
+  const countEl = byId('filter-active-count');
   if (countEl) {
-    const count = getFilteredProducts().length;
+    const count = getFilteredProducts(pendingSelectedShapes, pendingSortAsc).length;
     countEl.textContent = `${String(count).padStart(2, '0')} ${count === 1 ? 'Frame' : 'Frames'}`;
   }
 }
 
 function openFilterSortDrawer() {
+  if (!filterSortBackdrop || !filterSortDrawer) return;
+  pendingSelectedShapes = new Set(catalogueSelectedShapes);
+  pendingSortAsc = catalogueSortAsc;
   syncFilterSortDrawerButtons();
   filterSortBackdrop.classList.add('open');
   requestAnimationFrame(() => {
@@ -66,46 +128,62 @@ function openFilterSortDrawer() {
 }
 
 function closeFilterSortDrawer() {
-  filterSortDrawer.classList.remove('open');
-  filterSortBackdrop.classList.remove('open');
+  filterSortDrawer?.classList.remove('open');
+  filterSortBackdrop?.classList.remove('open');
 }
 
-bannerFilterBtn.addEventListener('click', openFilterSortDrawer);
-document.getElementById('filter-sort-close-btn').addEventListener('click', closeFilterSortDrawer);
-document.getElementById('filter-sort-apply-btn').addEventListener('click', closeFilterSortDrawer);
-document.getElementById('filter-sort-reset-btn').addEventListener('click', () => {
-  catalogueShapeFilter = 'all';
-  catalogueSortAsc = true;
-  syncFilterSortDrawerButtons();
+bannerFilterBtn?.addEventListener('click', openFilterSortDrawer);
+byId('filter-sort-close-btn')?.addEventListener('click', closeFilterSortDrawer);
+
+byId('filter-sort-apply-btn')?.addEventListener('click', () => {
+  catalogueSelectedShapes = new Set(pendingSelectedShapes);
+  catalogueSortAsc = pendingSortAsc;
   renderFullCatalogueCards();
-  showToast('Filters Cleared');
+  closeFilterSortDrawer();
 });
-filterSortBackdrop.addEventListener('click', (e) => {
+
+byId('filter-sort-reset-btn')?.addEventListener('click', () => {
+  pendingSelectedShapes = new Set();
+  pendingSortAsc = true;
+  syncFilterSortDrawerButtons();
+});
+
+filterSortBackdrop?.addEventListener('click', e => {
   if (e.target === filterSortBackdrop) closeFilterSortDrawer();
 });
 
-document.getElementById('popup-sort-asc-btn').addEventListener('click', () => {
-  catalogueSortAsc = true;
+byId('popup-sort-asc-btn')?.addEventListener('click', () => {
+  pendingSortAsc = true;
   syncFilterSortDrawerButtons();
-  renderFullCatalogueCards();
-  showToast('Sorted Low to High');
 });
 
-document.getElementById('popup-sort-desc-btn').addEventListener('click', () => {
-  catalogueSortAsc = false;
+byId('popup-sort-desc-btn')?.addEventListener('click', () => {
+  pendingSortAsc = false;
   syncFilterSortDrawerButtons();
-  renderFullCatalogueCards();
-  showToast('Sorted High to Low');
 });
 
 document.querySelectorAll('.cat-filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    catalogueShapeFilter = btn.dataset.shape;
+    const key = btn.dataset.shape || 'all';
+    if (key === 'all') {
+      pendingSelectedShapes.clear();
+    } else {
+      if (pendingSelectedShapes.has(key)) {
+        pendingSelectedShapes.delete(key);
+      } else {
+        pendingSelectedShapes.add(key);
+      }
+      if (pendingSelectedShapes.size === validShapeKeys.length) {
+        pendingSelectedShapes.clear();
+      }
+    }
     syncFilterSortDrawerButtons();
-    renderFullCatalogueCards();
   });
 });
 
 renderFullCatalogueCards();
 syncFilterSortDrawerButtons();
-if (history.state?.scroll) byId('products-backdrop').scrollTop = history.state.scroll;
+const productsBackdrop = byId('products-backdrop');
+if (history.state?.scroll && productsBackdrop) {
+  productsBackdrop.scrollTop = history.state.scroll;
+}

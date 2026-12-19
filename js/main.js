@@ -2,13 +2,18 @@
 const byId = id => document.getElementById(id);
 const shopData = JSON.parse(byId('store-data').textContent);
 const EYEWEAR_COLLECTION = shopData.products;
-const LENS_TINTS = shopData.tints;
+const LENS_TINTS = shopData.tints || {};
 const money = value => '₹' + value.toLocaleString('en-IN');
 const page = document.body.dataset.page;
 const pathForProduct = id => '/products/' + encodeURIComponent(id) + '.html';
 const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[c]);
+
+function productImageList(product) {
+  if (Array.isArray(product?.images) && product.images.length) return product.images;
+  return product?.image ? [product.image] : [];
+}
 
 // Only line items are needed to restore the bag. Prices always come from the catalogue.
 function readBag() {
@@ -18,34 +23,41 @@ function readBag() {
     const seen = new Set();
     return rows.filter(item => {
       const p = EYEWEAR_COLLECTION.find(product => product.id === item?.productId);
-      if (!p || !p.tints.includes(item.tintKey) || !Number.isSafeInteger(item.qty) || item.qty < 1) return false;
-      const key = p.id + ':' + item.tintKey;
+      const tints = Array.isArray(p?.tints) ? p.tints : [];
+      const tintOk = !tints.length || tints.includes(item.tintKey);
+      if (!p || !tintOk || !Number.isSafeInteger(item.qty) || item.qty < 1) return false;
+      const key = p.id + ':' + (item.tintKey || 'default');
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    }).map(({productId,tintKey,qty})=>({productId,tintKey,qty}));
+    }).map(({ productId, tintKey, qty }) => ({ productId, tintKey: tintKey || 'default', qty }));
   } catch { return []; }
 }
+
 const store = window.MORPHIC_STATE = {
-  selectedTints: Object.fromEntries(EYEWEAR_COLLECTION.map(p=>[p.id,p.tints[0]])),
+  selectedTints: Object.fromEntries(EYEWEAR_COLLECTION.map(p => [p.id, p.tints?.[0] || 'default'])),
   bag: readBag()
 };
+
 function persistBag() {
-  try { sessionStorage.setItem('mb:bag',JSON.stringify(store.bag)); } catch {}
+  try { sessionStorage.setItem('mb:bag', JSON.stringify(store.bag)); } catch {}
 }
+
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
   store.bag = readBag();
-  if (byId('bag-backdrop').classList.contains('open')) renderBagDrawer();
+  if (byId('bag-backdrop')?.classList.contains('open')) renderBagDrawer();
 });
+
 function anySecondaryModalOpen() {
   return ['filter-sort-backdrop','account-backdrop','bag-backdrop'].some(id => byId(id)?.classList.contains('open'));
 }
+
 window.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || submittingOrder) return;
+  if (event.key !== 'Escape' || (typeof submittingOrder !== 'undefined' && submittingOrder)) return;
   if (byId('filter-sort-backdrop')?.classList.contains('open')) closeFilterSortDrawer();
-  else if (byId('account-backdrop').classList.contains('open')) closeAccountDrawer();
-  else if (byId('bag-backdrop').classList.contains('open')) closeBagDrawer();
+  else if (byId('account-backdrop')?.classList.contains('open')) closeAccountDrawer();
+  else if (byId('bag-backdrop')?.classList.contains('open')) closeBagDrawer();
   else if (page === 'product') location.assign('/products.html');
   else if (page !== 'home') location.assign('/index.html');
 });
@@ -55,6 +67,18 @@ function runPreloader() {
   const bar = document.getElementById('preloader-bar');
   const counter = document.getElementById('preloader-counter');
   if (!preloader) return;
+
+  let alreadySeen = false;
+  try {
+    alreadySeen = sessionStorage.getItem('mb_preloader_seen') === '1';
+  } catch {}
+
+  if (alreadySeen) {
+    preloader.classList.add('loaded');
+    if (bar) bar.style.width = '100%';
+    if (counter) counter.textContent = '100';
+    return;
+  }
 
   const duration = 900;
   const startTime = performance.now();
@@ -73,6 +97,7 @@ function runPreloader() {
     } else {
       setTimeout(() => {
         preloader.classList.add('loaded');
+        try { sessionStorage.setItem('mb_preloader_seen', '1'); } catch {}
       }, 100);
     }
   }
@@ -82,6 +107,7 @@ function runPreloader() {
 
 function showToast(text) {
   const toast = document.getElementById('toast');
+  if (!toast) return;
   document.getElementById('toast-msg').textContent = text;
   toast.classList.remove('opacity-0', 'translate-y-2');
   toast.classList.add('opacity-100', 'translate-y-0');
@@ -93,11 +119,13 @@ function showToast(text) {
 }
 
 function renderEyewearArtwork(product, activeTint, sizeClass = 'w-52 sm:w-64 h-24') {
-  if (product.image) {
-    return `<img class="product-photo ${sizeClass}" src="/${escapeText(product.image)}" alt="${escapeText(product.name)}">`;
+  const cover = productImageList(product)[0];
+  if (cover) {
+    const src = cover.startsWith('/') ? cover : '/' + cover;
+    return `<img class="product-photo ${sizeClass}" src="${escapeText(src)}" alt="${escapeText(product.name)}">`;
   }
   const isShield = product.shape === 'shield' || product.shape === 'wrap';
-  const lensFill = activeTint.fill || '#6E7378';
+  const lensFill = activeTint?.fill || '#6E7378';
 
   if (isShield) {
     return `
@@ -132,8 +160,10 @@ document.querySelectorAll('[data-art]').forEach(target => {
   const product = EYEWEAR_COLLECTION.find(p => p.id === target.dataset.art);
   if (!product) return;
   const size = target.dataset.size === 'detail' ? 'w-64 sm:w-80 h-28 sm:h-36' : undefined;
-  target.innerHTML = renderEyewearArtwork(product, LENS_TINTS[product.tints[0]], size);
+  const tintKey = Array.isArray(product.tints) ? product.tints[0] : undefined;
+  target.innerHTML = renderEyewearArtwork(product, tintKey ? LENS_TINTS[tintKey] : undefined, size);
 });
+
 if (page === 'home') {
   // The portrait is supplied separately by the store owner.
   const portrait = byId('hero-bust-img');

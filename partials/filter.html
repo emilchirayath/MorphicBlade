@@ -9,40 +9,54 @@
       </div>
 
       <div class="flex-1 px-7 py-1 space-y-8 overflow-y-auto">
-        <div class="space-y-2">
-          <div class="flex items-center justify-between pb-1.5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between pb-1">
             <span class="font-mono text-[10px] uppercase tracking-[0.2em] muted-text">Silhouette</span>
             <span id="filter-active-count" class="font-mono text-[10px] uppercase tracking-[0.2em] purple-text">06 Frames</span>
           </div>
 
-          <div class="flex flex-col font-mono text-xs uppercase tracking-[0.2em]">
-            <button type="button" data-shape="all" class="cat-filter-btn filter-pill-btn is-active py-3 flex items-center justify-between cursor-pointer">
-              <span>All</span>
-              <span class="text-[10px] opacity-75">06</span>
+          <div class="grid grid-cols-2 gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-[0.16em]">
+            <button type="button" role="checkbox" aria-checked="true" data-shape="all" class="cat-filter-btn filter-check-btn is-active py-2.5 flex items-center justify-between gap-2 cursor-pointer text-left">
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="truncate">All</span>
+                <span class="filter-check-tick" aria-hidden="true"></span>
+              </span>
+              <span class="filter-count text-[10px] opacity-75 shrink-0">06</span>
             </button>
-            <button type="button" data-shape="shield" class="cat-filter-btn filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
-              <span>Shield</span>
-              <span class="text-[10px] opacity-75">02</span>
+            <button type="button" role="checkbox" aria-checked="false" data-shape="shield" class="cat-filter-btn filter-check-btn py-2.5 flex items-center justify-between gap-2 cursor-pointer text-left">
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="truncate">Shield</span>
+                <span class="filter-check-tick" aria-hidden="true"></span>
+              </span>
+              <span class="filter-count text-[10px] opacity-75 shrink-0">02</span>
             </button>
-            <button type="button" data-shape="wrap" class="cat-filter-btn filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
-              <span>Wrap</span>
-              <span class="text-[10px] opacity-75">02</span>
+            <button type="button" role="checkbox" aria-checked="false" data-shape="wrap" class="cat-filter-btn filter-check-btn py-2.5 flex items-center justify-between gap-2 cursor-pointer text-left">
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="truncate">Wrap</span>
+                <span class="filter-check-tick" aria-hidden="true"></span>
+              </span>
+              <span class="filter-count text-[10px] opacity-75 shrink-0">02</span>
             </button>
-            <button type="button" data-shape="oval" class="cat-filter-btn filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
-              <span>Oval</span>
-              <span class="text-[10px] opacity-75">02</span>
+            <button type="button" role="checkbox" aria-checked="false" data-shape="oval" class="cat-filter-btn filter-check-btn py-2.5 flex items-center justify-between gap-2 cursor-pointer text-left">
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="truncate">Oval</span>
+                <span class="filter-check-tick" aria-hidden="true"></span>
+              </span>
+              <span class="filter-count text-[10px] opacity-75 shrink-0">02</span>
             </button>
           </div>
         </div>
 
-        <div class="space-y-2">
-          <div class="font-mono text-[10px] uppercase tracking-[0.2em] muted-text pb-1.5">Price</div>
-          <div class="flex flex-col font-mono text-xs uppercase tracking-[0.2em]">
-            <button type="button" id="popup-sort-asc-btn" class="filter-pill-btn is-active py-3 flex items-center justify-between cursor-pointer">
+        <div class="space-y-3">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] muted-text pb-1">Price</div>
+          <div class="grid grid-cols-2 gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-[0.14em]">
+            <button type="button" id="popup-sort-asc-btn" role="checkbox" aria-checked="true" class="filter-check-btn is-active py-2.5 flex items-center justify-start gap-2 cursor-pointer text-left whitespace-nowrap">
               <span>Low to High</span>
+              <span class="filter-check-tick" aria-hidden="true"></span>
             </button>
-            <button type="button" id="popup-sort-desc-btn" class="filter-pill-btn py-3 flex items-center justify-between cursor-pointer">
+            <button type="button" id="popup-sort-desc-btn" role="checkbox" aria-checked="false" class="filter-check-btn py-2.5 flex items-center justify-start gap-2 cursor-pointer text-left whitespace-nowrap">
               <span>High to Low</span>
+              <span class="filter-check-tick" aria-hidden="true"></span>
             </button>
           </div>
         </div>

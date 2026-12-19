@@ -1,20 +1,24 @@
 <article data-frame="{{id}}" data-shape="{{shape}}" data-price="{{price}}" class="product-card-item flex flex-col items-center gap-3">
   <a href="/products/{{id}}.html"
     aria-label="{{name}}"
-    class="card-open-product-btn card-art w-full h-56 sm:h-64 flex items-center justify-center px-4 focus:outline-none cursor-pointer"
+    class="card-open-product-btn card-art w-full h-56 sm:h-64 flex items-center justify-center px-4 focus:outline-none cursor-pointer overflow-hidden"
   >
-    <span data-art="{{id}}" data-size="card"></span>
+    <img
+      src="{{image}}"
+      alt="{{name}}"
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-contain"
+    >
   </a>
 
   <div class="product-hover-details w-full max-w-sm mx-auto space-y-2.5 pt-2">
-    <div class="flex items-baseline justify-between gap-3 font-mono text-xs uppercase tracking-[0.2em]">
-      <a href="/products/{{id}}.html" class="card-open-product-btn purple-text text-left cursor-pointer">
-        {{name}}
-      </a>
-      <span class="purple-text text-sm">{{formattedPrice}}</span>
+    <div class="card-meta-row flex items-baseline justify-between gap-3 font-mono text-xs uppercase tracking-[0.2em]">
+      <a href="/products/{{id}}.html" class="card-open-product-btn purple-text text-left cursor-pointer"><span class="card-title-desktop">{{name}}</span><span class="card-title-mobile">{{shortName}}</span></a>
+      <span class="purple-text text-sm shrink-0"><span class="card-price-desktop">{{formattedPrice}}</span><span class="card-price-mobile">{{compactPrice}}</span></span>
     </div>
 
-    <div class="flex items-center justify-start pt-2 font-mono text-[11px] uppercase tracking-[0.2em]">
+    <div class="card-actions-row flex items-center justify-start pt-2 font-mono text-[11px] uppercase tracking-[0.2em]">
       <button
         type="button"
         data-id="{{id}}"

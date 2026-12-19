@@ -7,36 +7,36 @@
   {{header}}
 
   <!-- Product details from products.json -->
-  <div id="product-detail-backdrop" class="fullscreen-view open fixed inset-0 z-[55] bg-bone overflow-y-auto">
-    <div id="product-detail-body" class="min-h-full w-full flex flex-col justify-between pt-16 sm:pt-20">
-        <div class="grid grid-cols-1 lg:grid-cols-2 items-center my-auto flex-1">
-          <div class="h-72 sm:h-[440px] lg:h-full flex items-center justify-center px-6 sm:px-12 py-8">
-            <span data-art="{{id}}" data-size="detail"></span>
+  <div id="product-detail-backdrop" class="fullscreen-view open fixed inset-x-0 top-16 sm:top-20 bottom-0 z-[55] bg-bone overflow-hidden">
+    <div id="product-detail-body" class="h-full w-full max-w-[1440px] mx-auto px-6 sm:px-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+      <div id="product-gallery" class="h-full overflow-y-auto py-8 lg:py-10 space-y-5 pr-0 lg:pr-2">
+        {{gallery}}
+      </div>
+
+      <div class="h-full flex items-center py-8 lg:py-10">
+        <div class="w-full space-y-6">
+          <div class="flex items-baseline justify-between gap-4">
+            <h1 class="font-mono text-lg sm:text-xl uppercase tracking-[0.14em] purple-text">{{name}}</h1>
+            <span class="font-mono text-lg sm:text-xl purple-text">{{formattedPrice}}</span>
           </div>
 
-          <div class="px-6 sm:px-12 py-8 lg:py-12 space-y-6">
-            <div class="flex items-baseline justify-between gap-4">
-              <h1 class="font-mono text-lg sm:text-xl uppercase tracking-[0.14em] purple-text">{{name}}</h1>
-              <span class="font-mono text-lg sm:text-xl purple-text">{{formattedPrice}}</span>
-            </div>
+          <p class="font-mono text-xs purple-text leading-relaxed">
+            {{description}}
+          </p>
 
-            <p class="font-mono text-xs purple-text leading-relaxed max-w-lg">
-              {{description}}
-            </p>
+          <dl class="bg-iron-gray/10 p-5 space-y-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
+            <div class="flex justify-between gap-4"><dt class="purple-text">UV PROTECTION</dt><dd class="purple-text text-right">{{uv}}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="purple-text">MATERIALS</dt><dd class="purple-text text-right">{{materials}}</dd></div>
+          </dl>
 
-            <dl class="bg-iron-gray/10 p-5 space-y-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-              <div class="flex justify-between gap-4"><dt class="purple-text">UV PROTECTION</dt><dd class="purple-text text-right">{{uv}}</dd></div>
-              <div class="flex justify-between gap-4"><dt class="purple-text">MATERIALS</dt><dd class="purple-text text-right">{{materials}}</dd></div>
-            </dl>
-
-            <div class="flex items-center justify-start pt-2">
-              <button id="detail-add-bag-btn" type="button" class="purple-text font-mono text-xs uppercase tracking-[0.2em] py-2 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none">
-                <span>BAG</span>
-                <span>+</span>
-              </button>
-            </div>
+          <div class="flex items-center justify-start pt-2">
+            <button id="detail-add-bag-btn" type="button" class="purple-text font-mono text-xs uppercase tracking-[0.2em] py-2 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none">
+              <span>BAG</span>
+              <span>+</span>
+            </button>
           </div>
         </div>
+      </div>
     </div>
   </div>
 
