@@ -1,6 +1,6 @@
 <article data-frame="{{id}}" data-shape="{{shape}}" data-price="{{price}}" class="product-card-item flex flex-col items-center gap-3">
   <a href="/products/{{id}}.html"
-    aria-label="{{name}}"
+    aria-label="{{shortName}}"
     class="card-open-product-btn card-art w-full h-56 sm:h-64 flex items-center justify-center px-4 focus:outline-none cursor-pointer overflow-hidden"
   >
     <img
@@ -12,20 +12,26 @@
     >
   </a>
 
-  <div class="product-hover-details w-full max-w-sm mx-auto space-y-2.5 pt-2">
-    <div class="card-meta-row flex items-baseline justify-between gap-3 font-mono text-xs uppercase tracking-[0.2em]">
-      <a href="/products/{{id}}.html" class="card-open-product-btn purple-text text-left cursor-pointer"><span class="card-title-desktop">{{name}}</span><span class="card-title-mobile">{{shortName}}</span></a>
-      <span class="purple-text text-sm shrink-0"><span class="card-price-desktop">{{formattedPrice}}</span><span class="card-price-mobile">{{compactPrice}}</span></span>
-    </div>
-
-    <div class="card-actions-row flex items-center justify-start pt-2 font-mono text-[11px] uppercase tracking-[0.2em]">
+  <div class="product-hover-details w-full max-w-sm mx-auto pt-2 flex items-baseline justify-between gap-3 font-mono uppercase">
+    <div class="card-actions-row flex items-center justify-start shrink-0 text-[11px] tracking-[0.2em]">
       <button
         type="button"
         data-id="{{id}}"
-        class="card-add-btn purple-text cursor-pointer"
+        class="card-add-btn purple-text cursor-pointer whitespace-nowrap"
       >
         QUICK BUY +
       </button>
+    </div>
+
+    <div class="card-meta-row flex items-baseline justify-end gap-3 text-xs tracking-[0.12em] text-right ml-auto">
+      <a href="/products/{{id}}.html" class="card-open-product-btn purple-text text-right cursor-pointer whitespace-nowrap">
+        <span class="card-title-desktop">{{shortName}}</span>
+        <span class="card-title-mobile">{{shortName}}</span>
+      </a>
+      <span class="purple-text text-sm shrink-0 whitespace-nowrap">
+        <span class="card-price-desktop">{{formattedPrice}}</span>
+        <span class="card-price-mobile">{{compactPrice}}</span>
+      </span>
     </div>
   </div>
 </article>

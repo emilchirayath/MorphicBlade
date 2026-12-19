@@ -64,9 +64,41 @@ function renderFullCatalogueCards() {
   history.replaceState(history.state, '', url);
 }
 
+// Quick Buy click (isolated from navigation)
 grid?.addEventListener('click', event => {
   const button = event.target.closest('.card-add-btn');
-  if (button && typeof addToBag === 'function') addToBag(button.dataset.id);
+  if (button) {
+    event.stopPropagation();
+    if (typeof addToBag === 'function') addToBag(button.dataset.id);
+    return;
+  }
+
+  // Product card click -> record source rect + id for FLIP / shared-element transition
+  const link = event.target.closest('a.card-open-product-btn');
+  if (!link) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+
+  const card = link.closest('[data-frame]');
+  const sourceImg = card?.querySelector('.card-art img');
+  if (!card || !sourceImg) return;
+
+  const rect = sourceImg.getBoundingClientRect();
+  try {
+    sessionStorage.setItem('mb-product-transition', JSON.stringify({
+      id: card.dataset.frame,
+      src: sourceImg.currentSrc || sourceImg.src,
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height
+      },
+      ts: Date.now()
+    }));
+  } catch (_) {}
+
+  // Tag clicked image for browsers with native cross-document View Transitions
+  sourceImg.classList.add('is-transitioning-media');
 });
 
 if (filterSortDrawer) {
