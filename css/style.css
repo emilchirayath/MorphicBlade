@@ -143,6 +143,17 @@ body[data-page="home"] .hero-collection-agnes {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
+  /* Flush image edges with card column so text aligns directly to the photo */
+  #products-three-cards .card-art {
+    padding-inline: 0 !important;
+  }
+
+  #products-three-cards .card-art img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
   /* Desktop card metadata: row 1 = name left / price right, row 2 = QUICK BUY + below name */
   #products-three-cards .product-hover-details {
     display: flex !important;
