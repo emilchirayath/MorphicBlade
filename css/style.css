@@ -143,28 +143,34 @@ body[data-page="home"] .hero-collection-agnes {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
-  /* Desktop card metadata: QUICK BUY + left, compact name + price right */
+  /* Desktop card metadata: row 1 = name left / price right, row 2 = QUICK BUY + below name */
   #products-three-cards .product-hover-details {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  #products-three-cards .card-actions-row {
-    order: 1;
-    margin-top: 0;
-    padding-top: 0;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.35rem !important;
+    width: 100% !important;
   }
 
   #products-three-cards .card-meta-row {
-    order: 2;
-    margin-left: auto;
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    text-align: right;
+    order: 1 !important;
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+    gap: 0.75rem !important;
+  }
+
+  #products-three-cards .card-actions-row {
+    order: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 }
 
@@ -924,3 +930,4 @@ body.spiral-active header,
     padding-inline: 1.25rem !important;
   }
 }
+```[cite: 18]
