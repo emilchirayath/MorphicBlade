@@ -692,6 +692,7 @@ body.spiral-active header,
     width: 100% !important;
     height: auto !important;
     aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
     padding-inline: 0 !important;
     display: flex !important;
     align-items: center !important;
@@ -700,11 +701,11 @@ body.spiral-active header,
 
   #products-three-cards .card-art svg,
   #products-three-cards .card-art img {
-    width: 100%;
-    max-width: 100%;
-    height: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
   }
 
   /* Disable touch-hover: keep compact metadata permanently visible and flush with image edges */
@@ -817,8 +818,3 @@ body.spiral-active header,
   }
 }
 ```[cite: 2]
-
-### Quick Verification
-1. Replace `style.css` and hard-refresh (`Ctrl/Cmd + Shift + R` or clear mobile site data) so no cached stylesheet remains.
-2. Open the mobile product grid: verify the banner is `68px` tall with no overlapping icons, `.card-art` is a `1:1` square with left/right edges aligned to the grid, Quick Buy is gone, and title/price are larger.
-3. Tap into a single product: verify `#product-gallery` still uses its horizontal swipe slider without forcing `1:1` boxes.
