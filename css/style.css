@@ -724,17 +724,16 @@ body.spiral-active header,
   }
 
   #products-three-cards .card-actions-row {
-    margin-top: 0.35rem !important;
-    padding-top: 0.15rem !important;
-    letter-spacing: 0.12em !important;
+    margin-top: 0.25rem !important;
+    padding-top: 0 !important;
+    letter-spacing: 0.1em !important;
   }
 
   #products-three-cards .card-add-btn {
-    font-size: clamp(0.75rem, 3.2vw, 0.9rem) !important;
-    line-height: 1.4 !important;
-    letter-spacing: 0.12em !important;
-    padding: 0.45rem 0.65rem !important;
-    min-height: 36px !important;
+    font-size: clamp(0.72rem, 2.9vw, 0.85rem) !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0.1em !important;
+    padding: 0.35rem 0.25rem !important;
   }
 
   .card-title-desktop,
