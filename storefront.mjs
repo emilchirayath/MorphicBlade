@@ -13,7 +13,7 @@ const partial = (name, fields = {}) => markup('partials/' + name + '.html', fiel
 const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = text => String(text ?? '').replace(/[&<>"']/g, c => htmlEntities[c]);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const imageFile = /^images\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:webp|png|jpg|jpeg|avif)$/i;
+const imageFile = /^images\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:webp|png|jpg|jpeg|avif|svg)$/i;
 const mediaFile = /^images\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:mp4|webm)$/i;
 const webAssetPath = src => src.startsWith('/') ? src : `/${src}`;
 
@@ -135,6 +135,7 @@ const types = {
   js: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8',
   otf: 'font/otf',
+  svg: 'image/svg+xml',
   png: 'image/png',
   webp: 'image/webp',
   jpg: 'image/jpeg',
