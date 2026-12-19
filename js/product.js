@@ -86,3 +86,40 @@ addBtn?.addEventListener('click', () => {
     headerBagBtn?.click();
   }
 });
+
+// Desktop: vertical mouse-wheel slides one full image left/right
+(() => {
+  const gallery = document.getElementById('product-gallery');
+  const backdrop = document.getElementById('product-detail-backdrop') || document;
+  if (!gallery) return;
+
+  let wheelLock = false;
+
+  backdrop.addEventListener('wheel', (e) => {
+    if (window.innerWidth < 768) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+
+    const slideWidth = gallery.clientWidth;
+    if (!slideWidth || gallery.scrollWidth <= slideWidth) return;
+
+    e.preventDefault();
+    if (wheelLock) return;
+
+    const direction = e.deltaY > 0 ? 1 : -1;
+    const currentIndex = Math.round(gallery.scrollLeft / slideWidth);
+    const maxIndex = Math.max(0, Math.round(gallery.scrollWidth / slideWidth) - 1);
+    const nextIndex = Math.min(maxIndex, Math.max(0, currentIndex + direction));
+
+    if (nextIndex === currentIndex) return;
+
+    wheelLock = true;
+    gallery.scrollTo({
+      left: nextIndex * slideWidth,
+      behavior: 'smooth',
+    });
+
+    setTimeout(() => {
+      wheelLock = false;
+    }, 380);
+  }, { passive: false });
+})();
