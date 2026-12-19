@@ -1,7 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (function () {
+      try {
+        if (sessionStorage.getItem('mb_preloader_seen') === '1') {
+          document.documentElement.classList.add('preloader-skip');
+        }
+      } catch (_) {}
+    })();
+  </script>
   {{head}}
+  <style>
+    /* Temporary lock: keep users on section 1 until visualizer is ready */
+    html,
+    body {
+      height: 100svh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+  </style>
 </head>
 <body data-page="home" class="bg-bone purple-text selection:bg-aubergine selection:text-[#E9ECEF]">
   {{header}}
@@ -30,12 +48,12 @@
     <div class="absolute bottom-7 sm:bottom-11 inset-x-5 sm:inset-x-10 z-30 flex items-end justify-between pointer-events-none">
       <a id="hero-explore-btn" href="/spiral.html" class="pointer-events-auto flex flex-col items-start gap-2 text-left max-w-[39vw] sm:max-w-[39vw] cursor-pointer focus:outline-none">
         <span class="hero-explore-label font-mono uppercase tracking-[0.2em] text-iron-gray">EXPLORE</span>
-        <span class="hero-collection-agnes font-normal tracking-tight purple-text block">{{collectionName}}</span>
+        <span class="hero-collection-agnes font-normal purple-text block">{{collectionName}}</span>
       </a>
     </div>
   </section>
 
-<!-- Home Section 2: Visualizer Section (100dvh) -->
+  <!-- Home Section 2: Visualizer Section (100dvh) -->
   <section id="middle-stage" class="home-section bg-bone">
     <video
       id="visualizer-video"
@@ -50,5 +68,27 @@
 
   {{drawers}}
   {{scripts}}
+  <script>
+    (function () {
+      try {
+        if (sessionStorage.getItem('mb_preloader_seen') === '1') {
+          var preloader = document.getElementById('preloader');
+          if (preloader) preloader.classList.add('loaded');
+          return;
+        }
+        var target = document.getElementById('preloader') || document.body;
+        if (!target || typeof MutationObserver === 'undefined') return;
+        var observer = new MutationObserver(function () {
+          var el = document.getElementById('preloader');
+          if (el && el.classList.contains('loaded')) {
+            try { sessionStorage.setItem('mb_preloader_seen', '1'); } catch (_) {}
+            observer.disconnect();
+          }
+        });
+        observer.observe(target, { attributes: true, subtree: true, attributeFilter: ['class'] });
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>
+```[cite: 2]
