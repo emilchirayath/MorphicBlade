@@ -700,18 +700,30 @@ body.spiral-active header,
     line-height: 1 !important;
   }
 
-  /* Mobile Home: hide Section 1, show Section 2 (visualizer) full screen */
+  /* Mobile Home: lock page to 100dvh, keep fixed EXPLORE ELYTRA visible, show #middle-stage full screen */
   body[data-page="home"] {
     min-height: 100dvh !important;
     height: 100dvh !important;
     overflow: hidden !important;
   }
 
-  body[data-page="home"] .home-section:first-of-type {
+  /* Collapse #hero-stage height to 0 instead of display: none so fixed EXPLORE ELYTRA stays visible */
+  body[data-page="home"] #hero-stage {
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 35 !important;
+  }
+
+  /* Hide only the hero portrait & large title, NOT the .z-30 EXPLORE ELYTRA bar */
+  body[data-page="home"] #hero-bust-stage,
+  body[data-page="home"] .hero-collection-agnes {
     display: none !important;
   }
 
-  body[data-page="home"] .home-section:nth-of-type(2) {
+  /* Show Section 2 (#middle-stage) full screen */
+  body[data-page="home"] #middle-stage {
     display: block !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
@@ -941,4 +953,3 @@ body.spiral-active header,
     padding-inline: 1.25rem !important;
   }
 }
-```[cite: 18]
