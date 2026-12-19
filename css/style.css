@@ -239,14 +239,14 @@ body[data-page="home"] .hero-collection-agnes {
   }
 }
 
-/* Shared-element & FLIP transition: Products -> Single Product */
+/* Shared-element & FLIP transition: Products -> Single Product (desktop + mobile) */
 .is-transitioning-media {
   view-transition-name: product-hero-media;
 }
 
 ::view-transition-old(product-hero-media),
 ::view-transition-new(product-hero-media) {
-  animation-duration: 420ms;
+  animation-duration: 780ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   height: 100%;
   object-fit: contain;
@@ -261,15 +261,15 @@ body[data-page="home"] .hero-collection-agnes {
   transform-origin: top left;
   will-change: left, top, width, height;
   transition:
-    left 440ms cubic-bezier(0.22, 1, 0.36, 1),
-    top 440ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 440ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 440ms cubic-bezier(0.22, 1, 0.36, 1);
+    left 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 780ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-detail-panel {
   opacity: 1;
-  transition: opacity 280ms ease 180ms;
+  transition: opacity 420ms ease 260ms;
 }
 
 .product-detail-panel.is-entering {
@@ -646,7 +646,7 @@ body.spiral-active header,
    MOBILE OVERRIDES (<= 767px) — desktop stays untouched
    ========================================================================== */
 @media (max-width: 767.98px) {
-  /* Kill page, view, and card transitions (keep drawer slides & preloader) */
+  /* Kill page, view, and card transitions (keep drawer slides, preloader & product glide) */
   @view-transition {
     navigation: none;
   }
@@ -980,4 +980,3 @@ body.spiral-active header,
     padding-inline: 1.25rem !important;
   }
 }
-```[cite: 23]
