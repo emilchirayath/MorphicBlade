@@ -357,15 +357,9 @@
         if (phase !== 'idle') return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        const padX = w * 0.12;
         const clickX = e.clientX || w * 0.25;
-        dropOriginCol = Math.max(0, Math.min(COLS - 1, Math.round(((clickX + padX) / (w + padX * 2)) * (COLS - 1))));
-        buildClothMesh(true);
-        released = false; isDragging = false; grabWeights = null; navigated = false; swappedTarget = false;
-        phase = 'dropping';
         curtainLogo.classList.add('hidden');
         swapPageSimultaneously(clickX);
-        rafId = requestAnimationFrame(step);
       }, true);
 
       canvas.addEventListener('pointerdown', (e) => {
@@ -409,9 +403,17 @@
             const bottomPt = pts[idx(x, ROWS - 1)];
             if (bottomPt.y >= h * 0.85) bottomReachedScreen = true;
           }
-          if (bottomReachedScreen) swapPageSimultaneously(smoothPX > -500 ? smoothPX : w * 0.5);
+          if (bottomReachedScreen && !swappedTarget) {
+            swappedTarget = true;
+            navigated = true;
+            window.location.href = targetUrl;
+          }
           if (settledTop >= COLS) {
-            swapPageSimultaneously(smoothPX > -500 ? smoothPX : w * 0.5);
+            if (!swappedTarget) {
+              swappedTarget = true;
+              navigated = true;
+              window.location.href = targetUrl;
+            }
             phase = 'silk';
             canvas.classList.add('interactive');
             curtainLogo.classList.remove('hidden');
