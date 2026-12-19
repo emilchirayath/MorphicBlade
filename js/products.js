@@ -78,7 +78,7 @@ function closeProductOverlay(updateHistory = true) {
 
   setTimeout(() => {
     overlay.remove();
-  }, 220);
+  }, 380);
 
   if (updateHistory && location.pathname !== '/products.html') {
     history.pushState({ view: 'products' }, '', '/products.html');
@@ -124,13 +124,13 @@ async function openProductOverlay(link, card, sourceImg) {
   const overlay = fetchedBackdrop.cloneNode(true);
   overlay.id = 'product-detail-backdrop';
   overlay.style.opacity = '0';
-  overlay.style.transition = 'opacity 220ms ease';
+  overlay.style.transition = 'opacity 380ms ease';
   overlay.style.pointerEvents = 'auto';
 
   const panel = overlay.querySelector('.product-detail-panel');
   if (panel) {
     panel.style.opacity = '0';
-    panel.style.transition = 'opacity 280ms ease';
+    panel.style.transition = 'opacity 420ms ease';
   }
 
   document.body.appendChild(overlay);
@@ -162,7 +162,7 @@ async function openProductOverlay(link, card, sourceImg) {
   clone.style.objectFit = 'contain';
   document.body.appendChild(clone);
 
-  // 4. Fade in the backdrop and glide the image into the left hero slot
+  // 4. Fade in the backdrop and glide the image into the hero slot
   requestAnimationFrame(() => {
     overlay.style.opacity = '1';
     clone.style.left = `${endRect.left}px`;
@@ -171,7 +171,7 @@ async function openProductOverlay(link, card, sourceImg) {
     clone.style.height = `${endRect.height}px`;
   });
 
-  // 5. Land the image and fade in the details on the right
+  // 5. Land the image and fade in the details
   const finish = () => {
     targetImg.style.visibility = '';
     if (panel) panel.style.opacity = '1';
@@ -180,7 +180,7 @@ async function openProductOverlay(link, card, sourceImg) {
   };
 
   clone.addEventListener('transitionend', finish, { once: true });
-  setTimeout(finish, 520);
+  setTimeout(finish, 900);
 
   history.pushState({ view: 'product', id: productId }, '', href);
 
@@ -247,7 +247,7 @@ grid?.addEventListener('click', event => {
     return;
   }
 
-  // Product card click -> seamless same-page expand transition on desktop
+  // Product card click -> seamless same-page expand transition on both desktop & mobile
   const link = event.target.closest('a.card-open-product-btn');
   if (!link) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -256,28 +256,8 @@ grid?.addEventListener('click', event => {
   const sourceImg = card?.querySelector('.card-art img');
   if (!card || !sourceImg) return;
 
-  if (window.innerWidth >= 768) {
-    event.preventDefault();
-    openProductOverlay(link, card, sourceImg);
-    return;
-  }
-
-  // Mobile fallback: native navigation
-  const rect = sourceImg.getBoundingClientRect();
-  try {
-    sessionStorage.setItem('mb-product-transition', JSON.stringify({
-      id: card.dataset.frame,
-      src: sourceImg.currentSrc || sourceImg.src,
-      rect: {
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height
-      },
-      ts: Date.now()
-    }));
-  } catch (_) {}
-  sourceImg.classList.add('is-transitioning-media');
+  event.preventDefault();
+  openProductOverlay(link, card, sourceImg);
 });
 
 if (filterSortDrawer) {
