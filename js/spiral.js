@@ -19,6 +19,9 @@ function resolveTint(product) {
 
 const spiralLink = byId('spiral-product');
 const fallback = byId('spiral-fallback');
+const veilEl = document.getElementById('silk-veil-canvas');
+const isVeilBlocking = () =>
+  Boolean(veilEl && veilEl.style.display !== 'none' && veilEl.classList.contains('interactive'));
 const isSpiralOpen = () => !document.hidden;
 const activeFrame = () => featured[store.activeSpiralIndex];
 
@@ -337,7 +340,7 @@ updateSpiralHUD(restored);
   window.addEventListener('resize', syncViewportSize);
 
   spiralView.addEventListener('wheel', (e) => {
-    if (!isSpiralOpen() || anySecondaryModalOpen()) return;
+    if (!isSpiralOpen() || anySecondaryModalOpen() || isVeilBlocking()) return;
     e.preventDefault();
     isScrollingInput = true;
     clearTimeout(scrollReleaseTimer);
@@ -359,7 +362,7 @@ updateSpiralHUD(restored);
   }, { passive: true });
 
   spiralView.addEventListener('touchmove', (e) => {
-    if (!isSpiralOpen() || anySecondaryModalOpen() || !e.touches || e.touches.length === 0) return;
+    if (!isSpiralOpen() || anySecondaryModalOpen() || isVeilBlocking() || !e.touches || e.touches.length === 0) return;
     e.preventDefault();
     isScrollingInput = true;
     clearTimeout(scrollReleaseTimer);
@@ -404,7 +407,7 @@ updateSpiralHUD(restored);
   }
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (!isSpiralOpen() || anySecondaryModalOpen()) return;
+    if (!isSpiralOpen() || anySecondaryModalOpen() || isVeilBlocking()) return;
     isDragging = true;
     dragPrevX = e.clientX;
     pointerDownX = e.clientX;
@@ -415,7 +418,7 @@ updateSpiralHUD(restored);
   window.addEventListener('pointermove', (e) => {
     if (!isSpiralOpen()) return;
     if (!isDragging) {
-      canvas.style.cursor = (!anySecondaryModalOpen() && hitFrontProduct(e.clientX, e.clientY)) ? 'pointer' : 'default';
+      canvas.style.cursor = (!anySecondaryModalOpen() && !isVeilBlocking() && hitFrontProduct(e.clientX, e.clientY)) ? 'pointer' : 'default';
       return;
     }
     const dx = e.clientX - dragPrevX;
@@ -434,7 +437,7 @@ updateSpiralHUD(restored);
     const wasDragging = isDragging;
     isDragging = false;
 
-    if (wasDragging && movedDist < 8 && isSpiralOpen() && !anySecondaryModalOpen()) {
+    if (wasDragging && movedDist < 8 && isSpiralOpen() && !anySecondaryModalOpen() && !isVeilBlocking()) {
       if (hitFrontProduct(e.clientX, e.clientY)) {
         const frontProd = featured[state.activeSpiralIndex];
         if (frontProd) location.assign(pathForProduct(frontProd.id));
