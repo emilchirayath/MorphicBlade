@@ -12,6 +12,7 @@
   </script>
   {{head}}
   <link rel="preload" href="/fonts/Agnes.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="/f1.png" as="image" type="image/png" fetchpriority="high">
   <style>
     /* Temporary lock: keep users on section 1 until visualizer is ready */
     html,
@@ -49,7 +50,14 @@
   <section id="hero-stage" class="home-section bg-bone">
     <div id="hero-bust-stage">
       <div id="hero-bust-frame">
-        <img id="hero-bust-img" src="/f1.png" alt="MORPHICBLADE sculptural bust" />
+        <img
+          id="hero-bust-img"
+          src="/f1.png"
+          alt="MORPHICBLADE sculptural bust"
+          fetchpriority="high"
+          decoding="async"
+          loading="eager"
+        />
       </div>
     </div>
     <div class="absolute inset-0 pointer-events-none theme-vignette"></div>
