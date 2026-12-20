@@ -11,6 +11,7 @@
     })();
   </script>
   {{head}}
+  <link rel="preload" href="/fonts/Agnes.otf" as="font" type="font/otf" crossorigin>
   <style>
     /* Temporary lock: keep users on section 1 until visualizer is ready */
     html,
@@ -29,6 +30,13 @@
       animation: none !important;
     }
 
+        .hero-collection-agnes {
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    html.agnes-font-ready .hero-collection-agnes {
+      opacity: 1;
+    }
     #silk-canvas {
       position: fixed;
       inset: 0;
@@ -138,7 +146,7 @@
         if (!target || typeof MutationObserver === 'undefined') return;
         var observer = new MutationObserver(function () {
           var el = document.getElementById('preloader');
-          if (el && el.classList.contains('loaded')) {
+          if (el & el.classList.contains('loaded')) {
             try { sessionStorage.setItem('mb_preloader_seen', '1'); } catch (_) {}
             observer.disconnect();
           }
@@ -256,7 +264,7 @@
           const i = idx(x, y);
           uvData[i * 2] = x / (COLS - 1);
           uvData[i * 2 + 1] = y / (ROWS - 1);
-          if (y < ROWS - 1 && x < COLS - 1) {
+          if (y < ROWS - 1 & x < COLS - 1) {
             const tl = idx(x, y), tr = idx(x + 1, y), bl = idx(x, y + 1), br = idx(x + 1, y + 1);
             indices.push(tl, bl, tr, tr, bl, br);
           }
@@ -310,7 +318,7 @@
           for (let x = 0; x < COLS; x++) {
             if (x < COLS - 1) addStick(idx(x, y), idx(x + 1, y), 1.0);
             if (y < ROWS - 1) addStick(idx(x, y), idx(x, y + 1), 1.0);
-            if (x < COLS - 1 && y < ROWS - 1) {
+            if (x < COLS - 1 & y < ROWS - 1) {
               addStick(idx(x, y), idx(x + 1, y + 1), 0.68);
               addStick(idx(x + 1, y), idx(x, y + 1), 0.68);
             }
@@ -372,7 +380,7 @@
 
       window.addEventListener('pointermove', (e) => {
         pointerX = e.clientX; pointerY = e.clientY;
-        if (phase === 'silk' && isDragging && !released) {
+        if (phase === 'silk' & isDragging & !released) {
           if ((pointerY - grabStartY) > h * 0.12 || (pointerY - smoothPY) > 14) {
             isDragging = false; grabWeights = null; triggerPeel(pointerX);
           }
@@ -403,7 +411,7 @@
             const bottomPt = pts[idx(x, ROWS - 1)];
             if (bottomPt.y >= h * 0.85) bottomReachedScreen = true;
           }
-          if (bottomReachedScreen && !swappedTarget) {
+          if (bottomReachedScreen & !swappedTarget) {
             swappedTarget = true;
             navigated = true;
             window.location.href = targetUrl;
@@ -441,7 +449,7 @@
           const breeze = Math.sin(time * 0.75 + p.x * 0.0085 + p.y * 0.0035) * 0.30 + Math.cos(time * 0.52 - p.x * 0.0065 + p.y * 0.005) * 0.22 + Math.sin(time * 1.1 + p.x * 0.015) * 0.10;
           p.x += dx; p.y += dy + gravity; p.z += dz + breeze;
 
-          if (phase === 'silk' && !released && !isDragging && smoothPX > -500) {
+          if (phase === 'silk' & !released & !isDragging & smoothPX > -500) {
             const dist = Math.hypot(p.x - smoothPX, p.y - smoothPY);
             if (dist < 220) {
               const t = 1 - dist / 220, f = t * t * (3 - 2 * t);
@@ -450,7 +458,7 @@
           }
         }
 
-        if (phase === 'silk' && isDragging && grabWeights && !released) {
+        if (phase === 'silk' & isDragging & grabWeights & !released) {
           for (let k = 0; k < grabWeights.length; k++) {
             const g = grabWeights[k], p = pts[g.i];
             p.x += (smoothPX + g.offX - p.x) * (0.28 * g.weight);
@@ -510,7 +518,7 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
 
-        if (released && allOffscreen) {
+        if (released & allOffscreen) {
           phase = 'done';
           gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
           navigated = true;
