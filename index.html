@@ -21,61 +21,13 @@
       overscroll-behavior: none;
     }
 
-    /* Disable competing slide transitions on home/views while silk curtain owns navigation */
+    /* Disable competing slide transitions on home/views while navigating to spiral */
     .home-section,
     .view,
     #hero-stage,
     #middle-stage {
       transition: none !important;
       animation: none !important;
-    }
-
-        .hero-collection-agnes {
-      opacity: 0;
-      transition: opacity 180ms ease;
-    }
-    html.agnes-font-ready .hero-collection-agnes {
-      opacity: 1;
-    }
-    #silk-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 80;
-      pointer-events: none;
-      touch-action: none;
-      filter: drop-shadow(0px 30px 52px rgba(13, 9, 24, 0.62));
-    }
-    #silk-canvas.interactive { pointer-events: auto; cursor: grab; }
-    #silk-canvas.grabbing { cursor: grabbing; }
-    #silk-canvas.released { pointer-events: none; cursor: default; }
-
-    #curtain-logo {
-      position: fixed;
-      inset: 0;
-      z-index: 85;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: clamp(2rem, 6vh, 3.75rem);
-      pointer-events: none;
-      background: transparent;
-      border: none;
-      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #curtain-logo.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .curtain-hint {
-      font-family: 'Space Mono', monospace;
-      font-weight: 400;
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: rgba(233, 236, 239, 0.72);
     }
   </style>
 </head>
@@ -128,12 +80,6 @@
   {{drawers}}
   {{scripts}}
 
-  <!-- Silk Curtain Transition to /spiral.html -->
-  <canvas id="silk-canvas"></canvas>
-  <div id="curtain-logo" class="hidden" aria-hidden="true">
-    <span id="curtain-hint" class="curtain-hint">Drag down to unveil</span>
-  </div>
-
   <script>
     (function () {
       try {
@@ -146,7 +92,7 @@
         if (!target || typeof MutationObserver === 'undefined') return;
         var observer = new MutationObserver(function () {
           var el = document.getElementById('preloader');
-          if (el & el.classList.contains('loaded')) {
+          if (el && el.classList.contains('loaded')) {
             try { sessionStorage.setItem('mb_preloader_seen', '1'); } catch (_) {}
             observer.disconnect();
           }
@@ -156,379 +102,23 @@
     })();
   </script>
 
-  <script id="elytra-silk-transition-script">
+  <script id="elytra-handoff-script">
     (function () {
-      const exploreBtn = document.getElementById('hero-explore-btn');
-      const canvas = document.getElementById('silk-canvas');
-      const curtainLogo = document.getElementById('curtain-logo');
-      if (!exploreBtn || !canvas) return;
+      var exploreBtn = document.getElementById('hero-explore-btn');
+      if (!exploreBtn) return;
+      var targetUrl = exploreBtn.getAttribute('href') || '/spiral.html';
 
-      const targetUrl = exploreBtn.getAttribute('href') || '/spiral.html';
-      const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
-      if (!gl) return;
-
-      const COLS = 108;
-      const ROWS = 84;
-      const count = COLS * ROWS;
-      const idx = (x, y) => y * COLS + x;
-
-      const vsSrc = `
-        attribute vec3 aPos;
-        attribute vec3 aNormal;
-        attribute vec2 aUv;
-        varying vec3 vNormal;
-        varying vec2 vUv;
-        varying float vDepth;
-        uniform vec2 uRes;
-        void main() {
-          vec2 clip = (aPos.xy / uRes) * 2.0 - 1.0;
-          clip.y = -clip.y;
-          vNormal = normalize(aNormal);
-          vUv = aUv;
-          vDepth = aPos.z;
-          gl_Position = vec4(clip, aPos.z * 0.0008, 1.0);
-        }
-      `;
-
-      const fsSrc = `
-        precision mediump float;
-        varying vec3 vNormal;
-        varying vec2 vUv;
-        varying float vDepth;
-        void main() {
-          vec3 N = normalize(vNormal);
-          vec3 V = vec3(0.0, 0.0, 1.0);
-          vec3 Lkey  = normalize(vec3(0.42, -0.38, 0.90));
-          vec3 Lfill = normalize(vec3(-0.72, 0.22, 0.68));
-          vec3 Lrim  = normalize(vec3(-0.12, -0.88, 0.46));
-
-          float dKey  = clamp(dot(N, Lkey) * 0.50 + 0.50, 0.0, 1.0);
-          float dFill = clamp(dot(N, Lfill) * 0.38 + 0.62, 0.0, 1.0);
-          float dRim  = pow(clamp(dot(N, Lrim), 0.0, 1.0), 4.0) * 0.04;
-
-          vec3 T = normalize(vec3(1.0, 0.08, 0.0));
-          vec3 Hkey = normalize(Lkey + V);
-          vec3 Hfill = normalize(Lfill + V);
-
-          float dotTH = dot(T, Hkey);
-          float aniso = pow(max(1.0 - abs(dotTH) * 0.50, 0.0), 14.0) * max(dot(N, Hkey), 0.0) * 0.025;
-          float specKey  = pow(max(dot(N, Hkey), 0.0), 36.0) * 0.055;
-          float specFill = pow(max(dot(N, Hfill), 0.0), 24.0) * 0.015;
-          float fresnel  = pow(1.0 - max(dot(N, V), 0.0), 4.2) * 0.045;
-
-          float foldAO  = clamp(0.68 + (vDepth * 0.0075), 0.36, 1.02);
-          float slopeAO = clamp(0.46 + N.z * 0.56, 0.42, 1.0);
-          float ao = foldAO * slopeAO;
-
-          vec3 deepCrease = vec3(0.032, 0.022, 0.058);
-          vec3 brandCore  = vec3(0.135, 0.106, 0.205);
-          vec3 crestTone  = vec3(0.200, 0.165, 0.290);
-          vec3 sheenTint  = vec3(0.285, 0.235, 0.395);
-
-          float diffuseMix = dKey * 0.78 + dFill * 0.22;
-          vec3 col = mix(deepCrease, brandCore, smoothstep(0.26, 0.72, diffuseMix));
-          col = mix(col, crestTone, smoothstep(0.66, 1.0, diffuseMix) * 0.55);
-
-          col *= ao;
-          col += sheenTint * (specKey + specFill + aniso + fresnel + dRim);
-
-          float topShadow = smoothstep(0.0, 0.08, vUv.y);
-          float edgeX = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
-          col *= mix(0.62, 1.0, topShadow) * mix(0.86, 1.0, edgeX);
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `;
-
-      function compile(type, source) {
-        const s = gl.createShader(type);
-        gl.shaderSource(s, source);
-        gl.compileShader(s);
-        return s;
-      }
-
-      const prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-      gl.linkProgram(prog);
-      gl.useProgram(prog);
-
-      const aPos = gl.getAttribLocation(prog, 'aPos');
-      const aNormal = gl.getAttribLocation(prog, 'aNormal');
-      const aUv = gl.getAttribLocation(prog, 'aUv');
-      const uRes = gl.getUniformLocation(prog, 'uRes');
-
-      const indices = [];
-      const uvData = new Float32Array(count * 2);
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-          const i = idx(x, y);
-          uvData[i * 2] = x / (COLS - 1);
-          uvData[i * 2 + 1] = y / (ROWS - 1);
-          if (y < ROWS - 1 & x < COLS - 1) {
-            const tl = idx(x, y), tr = idx(x + 1, y), bl = idx(x, y + 1), br = idx(x + 1, y + 1);
-            indices.push(tl, bl, tr, tr, bl, br);
-          }
-        }
-      }
-
-      const posData = new Float32Array(count * 3);
-      const normData = new Float32Array(count * 3);
-      const tempNorm = new Float32Array(count * 3);
-      const posBuf = gl.createBuffer(), normBuf = gl.createBuffer(), uvBuf = gl.createBuffer(), idxBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.bufferData(gl.ARRAY_BUFFER, uvData, gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-
-      let phase = 'idle', dropOriginCol = Math.floor(COLS / 2);
-      let w = window.innerWidth, h = window.innerHeight;
-      let pts = [], sticks = [];
-      let pointerX = -9999, pointerY = -9999, smoothPX = -9999, smoothPY = -9999, prevPX = -9999, prevPY = -9999;
-      let isDragging = false, grabWeights = null, grabStartY = 0, released = false, releaseTime = 0, releaseOriginCol = Math.floor(COLS / 2);
-      let time = 0, rafId = null, navigated = false, swappedTarget = false;
-
-      function resize() {
-        w = window.innerWidth; h = window.innerHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        gl.viewport(0, 0, canvas.width, canvas.height);
-      }
-
-      function buildClothMesh(offsetAboveScreen) {
-        resize();
-        pts = []; sticks = [];
-        const padX = w * 0.12, clothW = w + padX * 2, clothH = h * 1.16;
-        const spacingX = clothW / (COLS - 1), spacingY = clothH / (ROWS - 1);
-        const yOffset = offsetAboveScreen ? -(clothH + 80) : 0;
-
-        for (let y = 0; y < ROWS; y++) {
-          const v = y / (ROWS - 1);
-          const hangFactor = Math.sin(v * Math.PI * 0.85);
-          for (let x = 0; x < COLS; x++) {
-            const u = x / (COLS - 1);
-            const px = -padX + x * spacingX;
-            const py = y * spacingY + yOffset;
-            const pz = (Math.sin(u * Math.PI * 7.0 + v * 1.6) * 20 + Math.cos(u * Math.PI * 11.0 - v * 2.4) * 10 + Math.sin(v * Math.PI * 3.0 + u * 2.0) * 8) * hangFactor;
-            pts.push({ x: px, y: py, z: pz, ox: px, oy: py - (offsetAboveScreen ? 6.0 : 0), oz: pz, pinned: y === 0 });
-          }
-        }
-        const addStick = (a, b, stiffness) => {
-          const p1 = pts[a], p2 = pts[b];
-          sticks.push({ a, b, len: Math.hypot(p2.x - p1.x, p2.y - p1.y, p2.z - p1.z), stiffness });
-        };
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            if (x < COLS - 1) addStick(idx(x, y), idx(x + 1, y), 1.0);
-            if (y < ROWS - 1) addStick(idx(x, y), idx(x, y + 1), 1.0);
-            if (x < COLS - 1 & y < ROWS - 1) {
-              addStick(idx(x, y), idx(x + 1, y + 1), 0.68);
-              addStick(idx(x + 1, y), idx(x, y + 1), 0.68);
-            }
-            if (x < COLS - 2) addStick(idx(x, y), idx(x + 2, y), 0.34);
-            if (y < ROWS - 2) addStick(idx(x, y), idx(x, y + 2), 0.34);
-          }
-        }
-      }
-
-      function createGrabWeights(x, y) {
-        const radius = Math.min(w, h) * 0.22, list = [];
-        for (let i = 0; i < count; i++) {
-          const p = pts[i]; if (p.pinned) continue;
-          const d = Math.hypot(p.x - x, p.y - y);
-          if (d < radius) {
-            const t = 1 - d / radius;
-            list.push({ i, weight: t * t * (3 - 2 * t), offX: p.x - x, offY: p.y - y });
-          }
-        }
-        return list;
-      }
-
-      function triggerPeel(xPos) {
-        if (released) return;
-        released = true; phase = 'falling'; releaseTime = time;
-        const padX = w * 0.12;
-        releaseOriginCol = Math.max(0, Math.min(COLS - 1, Math.round(((xPos + padX) / (w + padX * 2)) * (COLS - 1))));
-        curtainLogo.classList.add('hidden');
-        canvas.classList.remove('grabbing', 'interactive');
-        canvas.classList.add('released');
-      }
-
-      function swapPageSimultaneously(clickX) {
-        if (swappedTarget) return;
-        swappedTarget = true;
-        try {
-          sessionStorage.setItem('mb_silk_handoff', JSON.stringify({ t: Date.now(), x: clickX || w * 0.25 }));
-        } catch (_) {}
-        navigated = true;
-        window.location.href = targetUrl;
-      }
-
-      exploreBtn.addEventListener('click', (e) => {
-        if (phase !== 'idle') return;
+      exploreBtn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        const clickX = e.clientX || w * 0.25;
-        curtainLogo.classList.add('hidden');
-        swapPageSimultaneously(clickX);
+        try {
+          sessionStorage.setItem('mb_silk_handoff', JSON.stringify({
+            t: Date.now(),
+            x: e.clientX || window.innerWidth * 0.25
+          }));
+        } catch (_) {}
+        window.location.href = targetUrl;
       }, true);
-
-      canvas.addEventListener('pointerdown', (e) => {
-        if (phase !== 'silk' || released) return;
-        isDragging = true; canvas.classList.add('grabbing');
-        pointerX = smoothPX = prevPX = e.clientX; pointerY = smoothPY = prevPY = e.clientY;
-        grabStartY = e.clientY; grabWeights = createGrabWeights(e.clientX, e.clientY);
-        canvas.setPointerCapture?.(e.pointerId);
-      });
-
-      window.addEventListener('pointermove', (e) => {
-        pointerX = e.clientX; pointerY = e.clientY;
-        if (phase === 'silk' & isDragging & !released) {
-          if ((pointerY - grabStartY) > h * 0.12 || (pointerY - smoothPY) > 14) {
-            isDragging = false; grabWeights = null; triggerPeel(pointerX);
-          }
-        }
-      });
-
-      window.addEventListener('pointerup', () => { isDragging = false; grabWeights = null; canvas.classList.remove('grabbing'); });
-      window.addEventListener('resize', () => { if (phase === 'idle') { buildClothMesh(true); gl.clear(gl.COLOR_BUFFER_BIT); } else resize(); });
-
-      function step() {
-        time += 0.016;
-        if (pointerX > -500) {
-          if (smoothPX < -500) { smoothPX = pointerX; smoothPY = pointerY; }
-          prevPX = smoothPX; prevPY = smoothPY;
-          smoothPX += (pointerX - smoothPX) * 0.25; smoothPY += (pointerY - smoothPY) * 0.25;
-        }
-        const vx = Math.max(-14, Math.min(14, smoothPX - prevPX));
-        const vy = Math.max(-14, Math.min(14, smoothPY - prevPY));
-
-        let settledTop = 0;
-        let bottomReachedScreen = false;
-        if (phase === 'dropping') {
-          for (let x = 0; x < COLS; x++) {
-            const p = pts[idx(x, 0)];
-            if (p.pinned) p.pinned = false;
-            const arch = (1 - Math.abs(x - dropOriginCol) / (COLS * 0.55)) * 18;
-            if (p.y >= -arch) { p.y = -arch; p.oy = p.y; p.pinned = true; settledTop++; }
-            const bottomPt = pts[idx(x, ROWS - 1)];
-            if (bottomPt.y >= h * 0.85) bottomReachedScreen = true;
-          }
-          if (bottomReachedScreen & !swappedTarget) {
-            swappedTarget = true;
-            navigated = true;
-            window.location.href = targetUrl;
-          }
-          if (settledTop >= COLS) {
-            if (!swappedTarget) {
-              swappedTarget = true;
-              navigated = true;
-              window.location.href = targetUrl;
-            }
-            phase = 'silk';
-            canvas.classList.add('interactive');
-            curtainLogo.classList.remove('hidden');
-          }
-        }
-
-        if (released) {
-          const elapsed = time - releaseTime;
-          const spreadCols = elapsed * 48;
-          for (let x = 0; x < COLS; x++) {
-            if (Math.abs(x - releaseOriginCol) <= spreadCols) {
-              const p = pts[idx(x, 0)];
-              if (p.pinned) { p.pinned = false; p.oz -= 1.2; }
-            }
-          }
-        }
-
-        const gravity = (released || phase === 'dropping') ? 0.62 : 0.16;
-        const damping = (released || phase === 'dropping') ? 0.968 : 0.915;
-
-        for (let i = 0; i < count; i++) {
-          const p = pts[i]; if (p.pinned) continue;
-          const dx = (p.x - p.ox) * damping, dy = (p.y - p.oy) * damping, dz = (p.z - p.oz) * 0.88;
-          p.ox = p.x; p.oy = p.y; p.oz = p.z;
-          const breeze = Math.sin(time * 0.75 + p.x * 0.0085 + p.y * 0.0035) * 0.30 + Math.cos(time * 0.52 - p.x * 0.0065 + p.y * 0.005) * 0.22 + Math.sin(time * 1.1 + p.x * 0.015) * 0.10;
-          p.x += dx; p.y += dy + gravity; p.z += dz + breeze;
-
-          if (phase === 'silk' & !released & !isDragging & smoothPX > -500) {
-            const dist = Math.hypot(p.x - smoothPX, p.y - smoothPY);
-            if (dist < 220) {
-              const t = 1 - dist / 220, f = t * t * (3 - 2 * t);
-              p.x += vx * f * 0.18; p.y += vy * f * 0.18; p.z += (Math.hypot(vx, vy) * 0.32 + 2.8) * f;
-            }
-          }
-        }
-
-        if (phase === 'silk' & isDragging & grabWeights & !released) {
-          for (let k = 0; k < grabWeights.length; k++) {
-            const g = grabWeights[k], p = pts[g.i];
-            p.x += (smoothPX + g.offX - p.x) * (0.28 * g.weight);
-            p.y += (smoothPY + g.offY - p.y) * (0.28 * g.weight);
-            p.z += (58 * g.weight - p.z) * (0.35 * g.weight);
-          }
-        }
-
-        for (let iter = 0; iter < 5; iter++) {
-          for (let s = 0; s < sticks.length; s++) {
-            const st = sticks[s], p1 = pts[st.a], p2 = pts[st.b];
-            const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
-            const dist = Math.hypot(dx, dy, dz) || 0.0001;
-            const diff = ((st.len - dist) / dist) * 0.5 * st.stiffness;
-            const mx = dx * diff, my = dy * diff, mz = dz * diff;
-            if (!p1.pinned) { p1.x -= mx; p1.y -= my; p1.z -= mz; }
-            if (!p2.pinned) { p2.x += mx; p2.y += my; p2.z += mz; }
-          }
-        }
-
-        let allOffscreen = true;
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            const i = idx(x, y), p = pts[i];
-            if (p.y < h + 120) allOffscreen = false;
-            posData[i * 3] = p.x; posData[i * 3 + 1] = p.y; posData[i * 3 + 2] = p.z;
-            const pL = pts[idx(Math.max(0, x - 3), y)], pR = pts[idx(Math.min(COLS - 1, x + 3), y)];
-            const pU = pts[idx(x, Math.max(0, y - 3))], pD = pts[idx(x, Math.min(ROWS - 1, y + 3))];
-            const txX = pR.x - pL.x, txY = pR.y - pL.y, txZ = pR.z - pL.z;
-            const tyX = pD.x - pU.x, tyY = pD.y - pU.y, tyZ = pD.z - pU.z;
-            const nx = tyY * txZ - tyZ * txY, ny = tyZ * txX - tyX * txZ, nz = tyX * txY - tyY * txX;
-            const nl = Math.hypot(nx, ny, nz) || 1;
-            tempNorm[i * 3] = nx / nl; tempNorm[i * 3 + 1] = ny / nl; tempNorm[i * 3 + 2] = Math.abs(nz / nl);
-          }
-        }
-
-        for (let y = 0; y < ROWS; y++) {
-          const yU = Math.max(0, y - 1), yD = Math.min(ROWS - 1, y + 1);
-          for (let x = 0; x < COLS; x++) {
-            const xL = Math.max(0, x - 1), xR = Math.min(COLS - 1, x + 1);
-            const i = idx(x, y) * 3, iL = idx(xL, y) * 3, iR = idx(xR, y) * 3, iU = idx(x, yU) * 3, iD = idx(x, yD) * 3;
-            const sx = tempNorm[i] * 2 + tempNorm[iL] + tempNorm[iR] + tempNorm[iU] + tempNorm[iD];
-            const sy = tempNorm[i + 1] * 2 + tempNorm[iL + 1] + tempNorm[iR + 1] + tempNorm[iU + 1] + tempNorm[iD + 1];
-            const sz = tempNorm[i + 2] * 2 + tempNorm[iL + 2] + tempNorm[iR + 2] + tempNorm[iU + 2] + tempNorm[iD + 2];
-            const sl = Math.hypot(sx, sy, sz) || 1;
-            normData[i] = sx / sl; normData[i + 1] = sy / sl; normData[i + 2] = sz / sl;
-          }
-        }
-
-        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform2f(uRes, w, h);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferData(gl.ARRAY_BUFFER, posData, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf); gl.bufferData(gl.ARRAY_BUFFER, normData, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(aNormal); gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
-        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-
-        if (released & allOffscreen) {
-          phase = 'done';
-          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-          navigated = true;
-          rafId = null;
-          return;
-        }
-        rafId = requestAnimationFrame(step);
-      }
-
-      buildClothMesh(true);
     })();
   </script>
 </body>
